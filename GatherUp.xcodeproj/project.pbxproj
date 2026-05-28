@@ -16,21 +16,6 @@
 			path = GatherUp;
 			sourceTree = "<group>";
 		};
-		5A1A18F12FC825D700782415 /* DesignSystem */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = DesignSystem;
-			sourceTree = "<group>";
-		};
-		5A1A18F52FC8261E00782415 /* Core */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Core;
-			sourceTree = "<group>";
-		};
-		5A1A19042FC8294800782415 /* Features */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Features;
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,9 +34,6 @@
 			children = (
 				5A1A18DA2FC7DD3400782415 /* GatherUp */,
 				5A1A18D92FC7DD3400782415 /* Products */,
-				5A1A18F12FC825D700782415 /* DesignSystem */,
-				5A1A18F52FC8261E00782415 /* Core */,
-				5A1A19042FC8294800782415 /* Features */,
 			);
 			sourceTree = "<group>";
 		};
@@ -80,9 +62,6 @@
 			);
 			fileSystemSynchronizedGroups = (
 				5A1A18DA2FC7DD3400782415 /* GatherUp */,
-				5A1A18F12FC825D700782415 /* DesignSystem */,
-				5A1A18F52FC8261E00782415 /* Core */,
-				5A1A19042FC8294800782415 /* Features */,
 			);
 			name = GatherUp;
 			packageProductDependencies = (
