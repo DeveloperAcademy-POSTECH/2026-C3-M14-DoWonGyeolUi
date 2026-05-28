@@ -1,0 +1,45 @@
+//
+//  .gitignore
+//  GatherUp
+//
+//  Created by 채유성 on 5/28/26.
+//
+
+## --- Xcode 관련 불필요한 빌드 파일 및 캐시 ---
+build/
+DerivedData/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+## --- 유저 개인 설정 및 상태 파일 (협업 시 충돌 유발 1순위) ---
+# Xcode가 자동으로 기록하는 레이아웃, 열어본 파일 위치, 브레이크포인트 등
+*.xcuserstate
+project.xcworkspace/xcuserdata/
+*.xcuserdatad
+xcuserdata/
+
+## --- 프로젝트 서브시스템 및 아티팩트 ---
+# 파일 검색 인덱스 및 코어데이터 관련
+.MTLDevice
+*.xccheckout
+*.moved-aside
+MarkdownAutodocs/
+XCUserData/
+
+## --- Swift Package Manager (SPM) 캐시 ---
+# 라이브러리 체크아웃 내역 및 빌드 아티팩트
+.build/
+.swiftpm/xcode/package.xcworkspace/xcuserdata/
+.swiftpm/xcode/xcuserdata/
+
+## --- OS 자체 생성 쓰레기 파일 ---
+.DS_Store
+*.swp
+*~
+
+## --- 보안 및 인증서 (팀원간 공유 금지) ---
+# 개인 자동화 스크립트나 환경변수 키 파일이 있다면 차단
+.env
+.env.*
