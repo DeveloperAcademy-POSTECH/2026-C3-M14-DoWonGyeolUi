@@ -14,6 +14,7 @@ struct SonuTest: View {
 }
 
 //에바티비
+//아무거나
 
 #Preview {
     SonuTest()
