@@ -11,7 +11,7 @@ import SwiftUI
 struct GatherUpApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
         }
     }
 }
