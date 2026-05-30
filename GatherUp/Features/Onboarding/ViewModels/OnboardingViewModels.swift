@@ -29,8 +29,6 @@ final class OnboardingViewModel: ObservableObject {
             return false
         }
     }
-    //버튼을 탭했을 때 온보딩페이지 index가 2보다 작으면 +=1하고 false(온보딩이 끝나지 않았음)를 반환. index가 2일 시(마지막 페이지)true를 반환. 나중에 true면 showOnboarding false로 만들어야 되는데...
- 
     }
   
 
