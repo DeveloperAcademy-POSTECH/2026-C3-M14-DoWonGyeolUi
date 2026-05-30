@@ -11,7 +11,7 @@ struct FirstOnboardingView: View {
     var body: some View {
         
         ZStack {
-//
+            //
             VStack(spacing: 24) {
                 
                 RoundedRectangle(cornerRadius: 16)
@@ -19,12 +19,12 @@ struct FirstOnboardingView: View {
                     .frame(width: 224, height: 164)
                     .padding(.top, 48)
                     .padding(.bottom, 56)
-            
+                
                 
                 Text("SharePlay\n 시작하기")
                     .font(Font.system(size: 24, weight: .bold, design: .rounded))
                     .multilineTextAlignment(.center)
-                 
+                
                 Text("메인 페이지 하단에서\n SharePlay 버튼을 눌러주세요")
                     .multilineTextAlignment(.center)
                 
@@ -38,7 +38,7 @@ struct FirstOnboardingView: View {
             }
             .frame(width: 344, height: 615)
             .background(RoundedRectangle(cornerRadius: 16).fill(Color(white: 0.847))
-                
+                        
             )
         }
     }

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SecondOnboardingView: View {
-
+    
     var body: some View {
         
         ZStack {
