@@ -20,6 +20,71 @@ internal import Combine
 @MainActor
 class LobbyViewModel: ObservableObject {
     
+    // MARK: User Action
+    
+    // 방장이 게임 시작 버튼을 누를 때 호출하는 함수
+    func triggerGameStart() {
+        
+        let tiles = createInitialTiles()
+        
+        sharedTiles = tiles
+        
+        let packet = GatherUpState(
+            currentStatus: .intro,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: tiles
+        )
+        
+        Task {
+            try? await messenger?.send(packet)
+        }
+        
+        isGameStarted = true
+    }
+    
+    private func sendState(value: Int) {
+        guard let messenger = messenger else { return }
+        
+        // 새 규격에 맞춰 구조체 인스턴스 초기화 후 전송
+        let statePacket = GatherUpState(
+            currentStatus: value == -1 ? .intro : .lobby,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil
+        )
+        
+        Task {
+            try? await messenger.send(statePacket)
+        }
+    }
+    
+    // 방장이 타일 생성
+    private func createInitialTiles() -> [GameTile] {
+        var tiles: [GameTile] = []
+        
+        let colors: [TileColor] =
+        Array(repeating: .red, count: 8) +
+        Array(repeating: .blue, count: 8)
+        
+        let shuffled = colors.shuffled()
+        
+        for color in shuffled {
+            tiles.append(
+                GameTile(
+                    color: color,
+                    xOffset: CGFloat.random(in: 80...900),
+                    yOffset: CGFloat.random(in: 120...500),
+                    rotationAngle: Double.random(in: -45...45)
+                )
+            )
+        }
+        
+        return tiles
+    }
+    
     // MARK: Published Properties (State & Routing)
     
     // SharePlay GroupSession을 통해 참여자 간 실시간 동기화되는 게임 상태 값
@@ -29,6 +94,12 @@ class LobbyViewModel: ObservableObject {
     // 메인 -> 로비 화면 전환을 제어하는 라우팅 상태
     // true가 되면 NavigationStack에서 화면 전환 발생
     @Published var isSessionActive = false
+    
+    // 모든 참여자의 화면을 GameView로 동시에 밀어내기 위한 라우팅 플래그
+    @Published var isGameStarted = false
+    
+    // 타일을 공유하기 위한 변수
+    @Published var sharedTiles: [GameTile] = []
     
     
     // MARK: Private Dependencies
@@ -47,6 +118,28 @@ class LobbyViewModel: ObservableObject {
     
     
     // MARK: Session Observation
+    func incrementCount() {
+        // Optimistic UI:
+        // 네트워크 응답과 무관하게 즉시 UI를 업데이트하는 방식
+        count += 1
+        
+        // messenger 안전성 확인
+        guard let messenger = messenger else { return }
+        
+        // 새 규격에 맞춰 구조체 인스턴스 초기화 후 전송
+        let statePacket = GatherUpState(
+            currentStatus: .lobby,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil
+        )
+        
+        // GroupSession을 통해 모든 참여자에게 상태 전송
+        Task {
+            try? await messenger.send(statePacket)
+        }
+    }
     
     init() {
         // SharePlay 세션 연결 상태(isSessionJoined)를 구독
@@ -68,7 +161,7 @@ class LobbyViewModel: ObservableObject {
                     }
                 }
             }
-            // Combine 구독 유지 (deinit 방지)
+        // Combine 구독 유지 (deinit 방지)
             .store(in: &cancellables)
     }
     
@@ -83,29 +176,21 @@ class LobbyViewModel: ObservableObject {
         // GroupSession 메시지 스트림을 지속적으로 수신
         let task = Task {
             for await (message, _) in messenger.messages(of: GatherUpState.self) {
-                // 수신된 메시지를 기반으로 로컬 상태 동기화
-                self.count = message.count
+                
+                if let tiles = message.initialTiles {
+                    self.sharedTiles = tiles
+                }
+                
+                if message.currentStatus == .intro {
+                    self.isGameStarted = true
+                }
             }
+            
+            
         }
         
         // Task가 해제되지 않도록 저장
         tasks.insert(task)
-    }
-    
-    
-    // MARK: User Action
-    
-    func incrementCount() {
-        // Optimistic UI:
-        // 네트워크 응답과 무관하게 즉시 UI를 업데이트하는 방식
-        count += 1
         
-        // messenger 안전성 확인
-        guard let messenger = messenger else { return }
-        
-        // GroupSession을 통해 모든 참여자에게 상태 전송
-        Task {
-            try? await messenger.send(GatherUpState(count: count))
-        }
     }
 }

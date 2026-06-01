@@ -1,9 +1,17 @@
 import SwiftUI
 internal import Combine
 import CoreGraphics
+import GroupActivities
 
 // 게임의 전반적인 상태와 비즈니스 로직을 관리하는 뷰 모델
 class GameViewModel: ObservableObject {
+    
+    // 그룹 세션 메신저 추가
+    private var messenger: GroupSessionMessenger?
+    
+    // 받은 테스트 변수 추가
+    private var receiveTask: Task<Void, Never>?
+    
     // 화면에 렌더링될 타일 배열
     @Published var tiles: [GameTile] = []
     // 게임 남은 시간
@@ -20,7 +28,35 @@ class GameViewModel: ObservableObject {
     // 청팀(파란색) 타일의 최종 개수 계산
     var finalBlueScore: Int { tiles.filter { $0.color == .blue }.count }
     
-    init() {}
+    // 0601 변경사항
+    init() {
+        if let session = SharePlayManager.shared.currentSession {
+            setupMessenger(session)
+        }
+    }
+    
+    // 메신저 셋업
+    private func setupMessenger(
+        _ session: GroupSession<GatherUpActivity>
+    ) {
+        messenger = GroupSessionMessenger(session: session)
+        receiveTask = Task {
+            guard let messenger else { return }
+            for await (message, _) in messenger.messages(of: GatherUpState.self) {
+                guard let tileID = message.flippedTileID else { continue }
+                applyRemoteFlip(tileID)
+            }
+        }
+    }
+    
+    // 0601 원격 뒤집기 함수 추가
+    private func applyRemoteFlip(_ id: UUID) {
+        if let index = tiles.firstIndex(where: { $0.id == id }) {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                tiles[index].color = tiles[index].color.toggled
+            }
+        }
+    }
     
     // 게임 시작 및 타일 배치 로직을 수행하는 메서드
     func startGame(in size: CGSize, predefinedTiles: [GameTile]? = nil) {
@@ -117,14 +153,31 @@ class GameViewModel: ObservableObject {
             }
     }
     
+    // 0601 송신 함수
+    private func sendFlipEvent(_ id: UUID) {
+        
+        guard let messenger else { return }
+        
+        let packet = GatherUpState(
+            currentStatus: .playing,
+            flippedTileID: id,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil
+        )
+        
+        Task {
+            try? await messenger.send(packet)
+        }
+    }
+    
     // 특정 타일을 터치했을 때 색상을 뒤집는 메서드
     func flipTile(id: UUID) {
-        // 남은 시간이 0 이하일 경우 터치 무시
         guard timeRemaining > 0 else { return }
-        // 전달받은 ID와 일치하는 타일의 배열 내 위치(인덱스) 탐색
+        
         if let index = tiles.firstIndex(where: { $0.id == id }) {
-            // 해당 타일의 색상 상태 반전
             tiles[index].color = tiles[index].color.toggled
         }
+        sendFlipEvent(id)
     }
 }

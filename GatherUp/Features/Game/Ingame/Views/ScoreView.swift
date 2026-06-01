@@ -81,10 +81,10 @@ struct ScoreView: View {
                     .font(.system(size: 70, weight: .black, design: .rounded))
                     .foregroundColor(.white)
                     .shadow(color: .black.opacity(0.2), radius: 5, x: 0, y: 5)
-                    // 사선 분할 비율에 맞춰 위치 동적 이동
+                // 사선 분할 비율에 맞춰 위치 동적 이동
                     .position(x: geo.size.width * splitRatio, y: geo.size.height / 2)
                     .zIndex(10)
-
+                
                 // 홍팀 점수 및 승리 표시 뷰
                 TeamScoreView(
                     teamName: "홍팀",
@@ -176,12 +176,12 @@ struct TeamScoreView: View {
                 Text("승리!")
                     .font(.system(size: 40, weight: .black, design: .rounded))
                     .foregroundColor(.white)
-                    // 주황색 두꺼운 테두리 효과
+                // 주황색 두꺼운 테두리 효과
                     .shadow(color: .timerText, radius: 1, x: 2, y: 2)
                     .shadow(color: .timerText, radius: 1, x: -2, y: 2)
                     .shadow(color: .timerText, radius: 1, x: 2, y: -2)
                     .shadow(color: .timerText, radius: 1, x: -2, y: -2)
-                    // 크기 및 투명도 팝업 전환 효과
+                // 크기 및 투명도 팝업 전환 효과
                     .transition(.scale(scale: 0.1).combined(with: .opacity))
                     .offset(y: -10)
             } else if isRevealed && isTie {

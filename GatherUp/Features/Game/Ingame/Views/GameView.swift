@@ -53,16 +53,16 @@ struct GameView: View {
                         RoundedRectangle(cornerRadius: 16)
                             .fill(tile.color == .red ? Color.redTile : Color.blueTile)
                             .frame(width: 80, height: 80)
-                            // 팀 색상에 따라 0도(앞면) 또는 180도(뒷면) 3D 회전 적용
+                        // 팀 색상에 따라 0도(앞면) 또는 180도(뒷면) 3D 회전 적용
                             .rotation3DEffect(
                                 .degrees(tile.color == .red ? 0 : 180),
                                 axis: (x: 0.0, y: 1.0, z: 0.0)
                             )
-                            // 타일 고유의 무작위 2D 기울기 적용
+                        // 타일 고유의 무작위 2D 기울기 적용
                             .rotationEffect(.degrees(tile.rotationAngle))
-                            // 지정된 좌표에 타일 배치
+                        // 지정된 좌표에 타일 배치
                             .position(x: tile.xOffset, y: tile.yOffset)
-                            // 타일 터치 시 스프링 애니메이션과 함께 뒤집기 로직 실행
+                        // 타일 터치 시 스프링 애니메이션과 함께 뒤집기 로직 실행
                             .onTapGesture {
                                 withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
                                     viewModel.flipTile(id: tile.id)
@@ -95,15 +95,17 @@ struct GameView: View {
                                         endPoint: .bottom
                                     )
                                 )
-                                // 현재 남은 시간 비율을 계산하여 너비 조절
+                            // 현재 남은 시간 비율을 계산하여 너비 조절
                                 .frame(width: barGeo.size.width * CGFloat(viewModel.timeRemaining / viewModel.totalTime))
                                 .animation(.linear(duration: 0.1), value: viewModel.timeRemaining)
                         }
                     }
                     .frame(height: 16)
+                    .frame(maxHeight: .infinity, alignment: .center) // 프로그레스 바의 중심축 틀어짐 방지
                 }
                 .padding(.horizontal, 40)
                 .padding(.top, geo.safeAreaInsets.top > 0 ? geo.safeAreaInsets.top : 20)
+                .frame(height: 60)
                 
                 // 남은 시간이 5초 이하일 때 나타나는 화면 테두리 경고 효과
                 if viewModel.timeRemaining <= 5.0 && viewModel.timeRemaining > 0 {
@@ -120,7 +122,7 @@ struct GameView: View {
                         .blur(radius: 8)
                         .clipShape(RoundedRectangle(cornerRadius: 58, style: .continuous))
                         .ignoresSafeArea()
-                        // isBlinking 상태에 따라 투명도를 변경하여 깜빡임 효과 구현
+                    // isBlinking 상태에 따라 투명도를 변경하여 깜빡임 효과 구현
                         .opacity(isBlinking ? 1.0 : 0.5)
                 }
                 
@@ -134,7 +136,7 @@ struct GameView: View {
                     Text("게임 종료!")
                         .font(.system(size: 80, weight: .black))
                         .foregroundColor(.white)
-                        // 8방향의 그림자를 중첩하여 매끄럽고 두꺼운 외곽선 효과 구현
+                    // 8방향의 그림자를 중첩하여 매끄럽고 두꺼운 외곽선 효과 구현
                         .shadow(color: .progressBottom, radius: 2, x:  3, y:  0)
                         .shadow(color: .progressBottom, radius: 2, x: -3, y:  0)
                         .shadow(color: .progressBottom, radius: 2, x:  0, y:  3)
@@ -143,7 +145,7 @@ struct GameView: View {
                         .shadow(color: .progressBottom, radius: 2, x: -2, y: -2)
                         .shadow(color: .progressBottom, radius: 2, x:  2, y: -2)
                         .shadow(color: .progressBottom, radius: 2, x: -2, y:  2)
-                        // 하단으로 떨어지는 입체 그림자 추가
+                    // 하단으로 떨어지는 입체 그림자 추가
                         .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 10)
                         .position(x: geo.size.width / 2, y: geo.size.height / 2)
                         .transition(.scale(scale: 0.5).combined(with: .opacity))
@@ -167,13 +169,13 @@ struct GameView: View {
                 }
             }
             // 화면 크기 변화(가로/세로 전환 등) 감지 시 게임 시작 로직 실행
-            .onChange(of: geo.size) { newSize in
+            .onChange(of: geo.size) { _, newSize in
                 if newSize.width > newSize.height && viewModel.tiles.isEmpty {
                     viewModel.startGame(in: newSize, predefinedTiles: predefinedTiles)
                 }
             }
             // 타이머 시간 변화를 감지하여 5초 이하일 때 깜빡임 애니메이션 반복 실행
-            .onChange(of: viewModel.timeRemaining) { time in
+            .onChange(of: viewModel.timeRemaining) { _, time in
                 if time <= 5.0 && time > 0 {
                     if !isBlinking {
                         withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {
@@ -185,7 +187,7 @@ struct GameView: View {
                 }
             }
             // 게임 종료 상태 변경 감지 시 3초 대기 후 스코어 화면 호출
-            .onChange(of: viewModel.isGameOver) { isOver in
+            .onChange(of: viewModel.isGameOver) { _, isOver in
                 if isOver {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
                         withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
@@ -201,5 +203,8 @@ struct GameView: View {
                 }
             }
         }
+        // 이전 버튼 및 기본 내비게이션 바 오버레이 가리기 컨트롤
+        .navigationBarBackButtonHidden(true)
+        .navigationBarHidden(true)
     }
 }
