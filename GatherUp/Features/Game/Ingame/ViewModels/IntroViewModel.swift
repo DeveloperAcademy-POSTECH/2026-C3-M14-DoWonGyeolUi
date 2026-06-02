@@ -65,59 +65,35 @@ class IntroViewModel: ObservableObject {
         runCountdown()
     }
     
-    // 가상 보드판 기준 초기 타일 좌표 계산 및 생성
-    func generateTiles() {
-        var newTiles: [GameTile] = []
-        let colors: [TileColor] = Array(repeating: .red, count: 8) + Array(repeating: .blue, count: 8)
-        let shuffledColors = colors.shuffled()
-        
-        let tileSize: CGFloat = 80
-        let minDistance: CGFloat = 90
-        
-        let boardWidth: CGFloat = 800
-        let boardHeight: CGFloat = 400
-        
-        let minX: CGFloat = tileSize / 2 + 20
-        let maxX: CGFloat = boardWidth - (tileSize / 2) - 20
-        let minY: CGFloat = tileSize / 2 + 70
-        let maxY: CGFloat = boardHeight - (tileSize / 2) - 20
-        
-        for color in shuffledColors {
-            var randomX: CGFloat = 0
-            var randomY: CGFloat = 0
-            var isOverlapping = true
-            var attempts = 0
+    private func prepareTiles(isHost: Bool) {
+        if isHost {
+            generatedTiles()
             
-            while isOverlapping && attempts < 2000 {
-                randomX = CGFloat.random(in: minX...maxX)
-                randomY = CGFloat.random(in: minY...maxY)
-                isOverlapping = false
-                
-                for existingTile in newTiles {
-                    let dx = randomX - existingTile.boardX
-                    let dy = randomY - existingTile.boardY
-                    let distance = sqrt(dx*dx + dy*dy)
-
-                    if distance < minDistance {
-                        isOverlapping = true
-                        break
-                    }
-                }
-                attempts += 1
-            }
-            
-            let randomRotation = Double.random(in: -45...45)
-            
-            newTiles.append(
-                GameTile(
-                    color: color,
-                    boardX: randomX,
-                    boardY: randomY,
-                    rotationAngle: randomRotation
-                )
-            )
         }
         
-        self.generatedTiles = newTiles
     }
+    
+    private func sendState(value: Int) {
+        guard let messenger = messenger else { return }
+        
+        // 새 규격에 맞춰 구조체 인스턴스 초기화 후 전송
+        let statePacket = GatherUpState(
+            currentStatus: value == -1 ? .intro : .lobby,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil
+        )
+        
+        Task {
+            try? await messenger.send(statePacket)
+        }
+    }
+    
+    // 가상 보드판 기준 초기 타일 좌표 계산 및 생성
+    func generateTiles() {
+        self.generatedTiles = makeInitialTiles()
+    }
+    
+   
 }

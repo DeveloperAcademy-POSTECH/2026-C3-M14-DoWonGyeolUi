@@ -63,7 +63,27 @@ class SharePlayManager: ObservableObject {
                 
                 // 시스템이 감지한 SharePlay GroupSession에 참여 요청을 보내 연결 시작
                 session.join()
+                setupMessenger(for: session)
+                startReceivingMessages()
             }
         }
+    }
+    
+    private var messenger: GroupSessionMessenger?
+    
+    private func setupMessenger(for session: GroupSession<GatherUpActivity>) {
+        let messenger = GroupSessionMessenger(session: session)
+        self.messenger = messenger
+        
+        // GroupSession 메시지 스트림을 지속적으로 수신
+        let task = Task {
+            for await (message, _) in messenger.messages(of: GatherUpState.self) {
+                // 수신된 메시지를 기반으로 로컬 상태 동기화
+                self.count = message.count
+            }
+        }
+        
+        // Task가 해제되지 않도록 저장
+        tasks.insert(task)
     }
 }
