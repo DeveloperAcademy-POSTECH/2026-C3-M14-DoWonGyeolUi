@@ -21,13 +21,27 @@ struct MainView: View {
                     .scaledToFill()
                     .ignoresSafeArea()
                 
-                VStack(spacing: 24) {
-                    Text("GatherUp 메인페이지")
-                        .font(.largeTitle)
-                        .bold()
+                
+                
+                VStack() {
+                    
+                    Image("MainLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 304, height: 218)
+                    
+                    Spacer().frame(height: 36)
+                    
+                    Image("MainCharacter")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 209.35, height: 356)
+                    
+                    Spacer().frame(height: 24)
                     
                     Button {
                         // SharePlay 시스템 세션 활성화 + 참여자 초대 UI 호출
+                        // Models 파일로 이동
                         Task {
                             do {
                                 _ = try await GatherUpActivity().activate()
@@ -39,13 +53,14 @@ struct MainView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "shareplay")
-                            Text("게임 시작 (참여자 초대)")
+                            Text("SharePlay")
                         }
-                        .font(.headline)
+                        .font(.title3)
+                        .frame(width: 199, height: 57)
                         .foregroundColor(.white)
-                        .padding(.vertical, 16)
-                        .padding(.horizontal, 32)
-                        .background(Color.blue)
+                        //                        .padding(.vertical, 14)
+                        //                        .padding(.horizontal, 24)
+                        .background(Color.black) // 디자인 시스템으로 변경
                         .cornerRadius(12)
                     }
                 }
