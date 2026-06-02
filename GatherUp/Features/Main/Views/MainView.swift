@@ -16,7 +16,9 @@ struct MainView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color(.systemBackground)
+                Image("MainPageBG")
+                    .resizable()
+                    .scaledToFill()
                     .ignoresSafeArea()
                 
                 VStack(spacing: 24) {
