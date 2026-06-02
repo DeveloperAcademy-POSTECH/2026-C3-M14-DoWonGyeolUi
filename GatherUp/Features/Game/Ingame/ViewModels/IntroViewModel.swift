@@ -4,6 +4,7 @@ import CoreGraphics
 
 // 인트로 화면의 상태 및 타일 생성 로직을 관리하는 뷰 모델
 class IntroViewModel: ObservableObject {
+    
     // 인트로 진행 단계 상태 변수 (타이틀, 규칙, 카운트다운, 종료)
     @Published var currentPhase: IntroPhase = .title
     
@@ -90,11 +91,15 @@ class IntroViewModel: ObservableObject {
         let tileSize: CGFloat = 80
         let minDistance: CGFloat = 90
         
+        // 가상 보드판 크기 고정 (800x400) 반영
+        let boardWidth: CGFloat = 800
+        let boardHeight: CGFloat = 400
+        
         // 화면 가장자리 여백 지정
         let minX: CGFloat = tileSize / 2 + 20
-        let maxX: CGFloat = size.width - (tileSize / 2) - 20
+        let maxX: CGFloat = boardWidth - (tileSize / 2) - 20
         let minY: CGFloat = tileSize / 2 + 70
-        let maxY: CGFloat = size.height - (tileSize / 2) - 20
+        let maxY: CGFloat = boardHeight - (tileSize / 2) - 20
         
         // 거리 기반 타일 겹침 방지 알고리즘 수행
         for color in shuffledColors {
@@ -111,9 +116,11 @@ class IntroViewModel: ObservableObject {
                 
                 // 타일 중심간 거리를 유클리드 거리 공식으로 산출하여 최소 거리 침범 확인
                 for existingTile in newTiles {
-                    let dx = randomX - existingTile.xOffset
-                    let dy = randomY - existingTile.yOffset
+                    // 가상 보드판 기준의 절대 좌표를 그대로 사용하여 유클리드 거리 산출
+                    let dx = randomX - existingTile.boardX
+                    let dy = randomY - existingTile.boardY
                     let distance = sqrt(dx*dx + dy*dy)
+
                     if distance < minDistance {
                         isOverlapping = true
                         break
@@ -121,9 +128,21 @@ class IntroViewModel: ObservableObject {
                 }
                 attempts += 1
             }
+            
             let randomRotation = Double.random(in: -45...45)
-            newTiles.append(GameTile(color: color, xOffset: randomX, yOffset: randomY, rotationAngle: randomRotation))
+            
+            // 반복문이 닫히기 전에 배열에 추가
+            // 파라미터를 boardX, boardY로 수정하고 나눗셈 연산 제거
+            newTiles.append(
+                GameTile(
+                    color: color,
+                    boardX: randomX,
+                    boardY: randomY,
+                    rotationAngle: randomRotation
+                )
+            )
         }
+        
         self.generatedTiles = newTiles
     }
 }

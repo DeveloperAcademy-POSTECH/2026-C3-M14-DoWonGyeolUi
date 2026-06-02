@@ -46,7 +46,13 @@ struct GameView: View {
                 // 전체 배경색 설정
                 Color.bgAsset.ignoresSafeArea()
                 
-                // 타일 배치 영역
+                // 가상 보드판 축소/확대 비율 계산 (기기 화면에 꽉 차도록)
+                let scaleRatio = min(
+                    geo.size.width / viewModel.boardSize.width,
+                    geo.size.height / viewModel.boardSize.height
+                )
+                
+                // 타일 배치 영역 (가상 보드판)
                 ZStack {
                     // 뷰 모델의 타일 배열을 순회하며 개별 타일 렌더링
                     ForEach(viewModel.tiles) { tile in
@@ -60,8 +66,8 @@ struct GameView: View {
                             )
                         // 타일 고유의 무작위 2D 기울기 적용
                             .rotationEffect(.degrees(tile.rotationAngle))
-                        // 지정된 좌표에 타일 배치
-                            .position(x: tile.xOffset, y: tile.yOffset)
+                        // 가상 보드판 기준의 절대 좌표로 배치
+                            .position(x: tile.boardX, y: tile.boardY)
                         // 타일 터치 시 스프링 애니메이션과 함께 뒤집기 로직 실행
                             .onTapGesture {
                                 withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
@@ -70,7 +76,12 @@ struct GameView: View {
                             }
                     }
                 }
-                .frame(width: geo.size.width, height: geo.size.height)
+                // 가상 보드판 고정 크기 800x400 강제 할당
+                .frame(width: viewModel.boardSize.width, height: viewModel.boardSize.height)
+                // 실제 기기 화면에 맞게 통째로 스케일링
+                .scaleEffect(scaleRatio)
+                // 현재 기기 화면의 정중앙에 배치
+                .position(x: geo.size.width / 2, y: geo.size.height / 2)
                 
                 // 상단 타이머 및 프로그레스 바 영역
                 HStack(spacing: 12) {
@@ -171,7 +182,8 @@ struct GameView: View {
             // 화면 크기 변화(가로/세로 전환 등) 감지 시 게임 시작 로직 실행
             .onChange(of: geo.size) { _, newSize in
                 if newSize.width > newSize.height && viewModel.tiles.isEmpty {
-                    viewModel.startGame(in: newSize, predefinedTiles: predefinedTiles)
+                    // 가상 보드판 로직 적용으로 인해 사이즈 파라미터 제외
+                    viewModel.startGame(predefinedTiles: predefinedTiles)
                 }
             }
             // 타이머 시간 변화를 감지하여 5초 이하일 때 깜빡임 애니메이션 반복 실행
@@ -199,7 +211,8 @@ struct GameView: View {
             // 뷰가 나타날 때 게임 초기 설정 실행
             .onAppear {
                 if geo.size.width > geo.size.height && viewModel.tiles.isEmpty {
-                    viewModel.startGame(in: geo.size, predefinedTiles: predefinedTiles)
+                    // 가상 보드판 로직 적용으로 인해 사이즈 파라미터 제외
+                    viewModel.startGame(predefinedTiles: predefinedTiles)
                 }
             }
         }
@@ -207,4 +220,8 @@ struct GameView: View {
         .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
     }
+}
+
+#Preview(traits: .landscapeLeft) {
+    GameView()
 }

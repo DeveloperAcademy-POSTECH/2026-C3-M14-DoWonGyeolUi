@@ -18,6 +18,12 @@ struct IntroView: View {
                 
                 // 카운트다운 단계일 경우 뒤에 회색 타일 배경 렌더링
                 if viewModel.currentPhase == .countdown {
+                    // 본 게임과 동일하게 800x400 가상 보드판을 화면에 맞게 스케일링하는 비율 계산
+                    let scaleRatio = min(
+                        geo.size.width / 800,
+                        geo.size.height / 400
+                    )
+                    
                     ZStack {
                         // 현재까지 공개되어야 할 개수만큼만 배열을 잘라서 임시 타일 생성
                         ForEach(Array(viewModel.generatedTiles.prefix(viewModel.visibleTileCount))) { tile in
@@ -25,12 +31,17 @@ struct IntroView: View {
                                 .fill(Color(hex: "C7C7C7"))
                                 .frame(width: 80, height: 80)
                                 .rotationEffect(.degrees(tile.rotationAngle))
-                                .position(x: tile.xOffset, y: tile.yOffset)
-                            // 타일이 나타날 때 크기가 커지며 선명해지는 전환 효과
+                            // 가상 보드판 기준의 절대 좌표로 배치 (relativeX -> boardX로 수정)
+                                .position(x: tile.boardX, y: tile.boardY)
                                 .transition(.scale(scale: 0.5).combined(with: .opacity))
                         }
                     }
-                    .frame(width: geo.size.width, height: geo.size.height)
+                    // 가상 보드판 고정 크기 800x400 강제 할당
+                    .frame(width: 800, height: 400)
+                    // 실제 기기 화면에 맞게 통째로 스케일링
+                    .scaleEffect(scaleRatio)
+                    // 현재 기기 화면의 정중앙에 배치
+                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
                     
                     // 중앙의 글씨가 잘 보이도록 전체 화면에 반투명한 레이어 추가
                     Color.bgAsset.opacity(0.7).ignoresSafeArea()
@@ -107,7 +118,6 @@ struct IntroView: View {
                 }
             }
             .onAppear {
-                
                 guard !hasStarted else { return }
                 
                 hasStarted = true
@@ -125,4 +135,10 @@ struct IntroView: View {
         }
         .navigationBarBackButtonHidden(true)
     }
+}
+
+// 프리뷰 코드
+#Preview(traits: .landscapeLeft) {
+    // 프리뷰 확인을 위해 빈 배열의 초기값을 주입
+    IntroView(predefinedTiles: [])
 }
