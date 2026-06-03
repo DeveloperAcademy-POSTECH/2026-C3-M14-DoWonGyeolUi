@@ -1,6 +1,5 @@
 import SwiftUI
 
-// 게임 내에서 사용하는 커스텀 색상 정의
 extension Color {
     static let bgAsset = Color(hex: "F3EBCA")
     static let timerBg = Color(hex: "FCFAF3")
@@ -11,7 +10,6 @@ extension Color {
     static let progressTop = Color(hex: "FF8D28")
     static let progressBottom = Color(hex: "F76E0B")
     
-    // 헥스(Hex) 코드를 RGB 값으로 변환하여 색상을 생성하는 초기화 메서드
     init(hex: String) {
         let scanner = Scanner(string: hex)
         _ = scanner.scanString("#")
@@ -24,156 +22,50 @@ extension Color {
     }
 }
 
-// 본 게임의 UI 및 사용자 상호작용을 담당하는 뷰
 struct GameView: View {
-    // 게임 로직 및 상태를 관리하는 뷰 모델
     @StateObject private var viewModel = GameViewModel()
-    // 타이머 5초 이하일 때 경고 테두리의 깜빡임 상태
     @State private var isBlinking = false
-    // 게임 종료 후 스코어 화면 표시 여부 상태
     @State private var showScoreView = false
     
-    // 인트로 화면에서 미리 계산되어 전달받은 타일 배치 데이터
-    var predefinedTiles: [GameTile] = []
+    var gameTiles: [GameTile] = []
     
-    // 게임 재시작 시 인트로 화면의 카운트다운을 원격 제어하기 위한 콜백 클로저
-    var onRestartToIntro: () -> Void = {}
+    // 공유받은 신규 타일 배열의 상위 뷰 전달용 클로저
+    var onRestartToIntro: ([GameTile]) -> Void = { _ in }
     
     var body: some View {
-        // 기기 화면 크기를 측정하여 유동적인 레이아웃을 구성하는 컨테이너
         GeometryReader { geo in
+            let scaleRatio = min(
+                geo.size.width / viewModel.boardSize.width,
+                geo.size.height / viewModel.boardSize.height
+            )
+            
             ZStack(alignment: .top) {
-                // 전체 배경색 설정
                 Color.bgAsset.ignoresSafeArea()
-                
-                // 타일 배치 영역
-                ZStack {
-                    // 뷰 모델의 타일 배열을 순회하며 개별 타일 렌더링
-                    ForEach(viewModel.tiles) { tile in
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(tile.color == .red ? Color.redTile : Color.blueTile)
-                            .frame(width: 80, height: 80)
-                            // 팀 색상에 따라 0도(앞면) 또는 180도(뒷면) 3D 회전 적용
-                            .rotation3DEffect(
-                                .degrees(tile.color == .red ? 0 : 180),
-                                axis: (x: 0.0, y: 1.0, z: 0.0)
-                            )
-                            // 타일 고유의 무작위 2D 기울기 적용
-                            .rotationEffect(.degrees(tile.rotationAngle))
-                            // 지정된 좌표에 타일 배치
-                            .position(x: tile.xOffset, y: tile.yOffset)
-                            // 타일 터치 시 스프링 애니메이션과 함께 뒤집기 로직 실행
-                            .onTapGesture {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-                                    viewModel.flipTile(id: tile.id)
-                                }
-                            }
+                tileBoard(geo: geo, scaleRatio: scaleRatio)
+                topTimerBar(geo: geo)
+                warningBorder()
+                gameOverOverlay(geo: geo)
+                scoreViewOverlay()
+            }
+            // 재시작 패킷 수신 감지 및 동기화 처리
+            .onChange(of: viewModel.restartTiles) { _, restartTiles in
+                if let tiles = restartTiles {
+                    // 스코어 화면 종료 처리
+                    withAnimation(.easeInOut(duration: 0.5)) {
+                        showScoreView = false
                     }
-                }
-                .frame(width: geo.size.width, height: geo.size.height)
-                
-                // 상단 타이머 및 프로그레스 바 영역
-                HStack(spacing: 12) {
-                    Text("\(Int(ceil(viewModel.timeRemaining)))초")
-                        .font(.system(size: 16, weight: .black))
-                        .foregroundColor(.timerText)
-                        .frame(width: 60, height: 36)
-                        .background(Color.timerBg)
-                        .cornerRadius(18)
-                    
-                    // 남은 시간에 비례하여 너비가 줄어드는 프로그레스 바
-                    GeometryReader { barGeo in
-                        ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(Color.progressBg)
-                            
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(
-                                    LinearGradient(
-                                        gradient: Gradient(colors: [.progressTop, .progressBottom]),
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                                // 현재 남은 시간 비율을 계산하여 너비 조절
-                                .frame(width: barGeo.size.width * CGFloat(viewModel.timeRemaining / viewModel.totalTime))
-                                .animation(.linear(duration: 0.1), value: viewModel.timeRemaining)
-                        }
+                    // 인트로 화면 전환 및 원본 타일 데이터 전달
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        onRestartToIntro(tiles)
                     }
-                    .frame(height: 16)
-                }
-                .padding(.horizontal, 40)
-                .padding(.top, geo.safeAreaInsets.top > 0 ? geo.safeAreaInsets.top : 20)
-                
-                // 남은 시간이 5초 이하일 때 나타나는 화면 테두리 경고 효과
-                if viewModel.timeRemaining <= 5.0 && viewModel.timeRemaining > 0 {
-                    // 화면 가장자리 곡률(58)에 맞춘 둥근 테두리 생성
-                    RoundedRectangle(cornerRadius: 58, style: .continuous)
-                        .stroke(
-                            LinearGradient(
-                                gradient: Gradient(colors: [.progressTop, .progressBottom]),
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 16
-                        )
-                        .blur(radius: 8)
-                        .clipShape(RoundedRectangle(cornerRadius: 58, style: .continuous))
-                        .ignoresSafeArea()
-                        // isBlinking 상태에 따라 투명도를 변경하여 깜빡임 효과 구현
-                        .opacity(isBlinking ? 1.0 : 0.5)
-                }
-                
-                // 게임 종료 시 나타나는 오버레이 화면
-                if viewModel.isGameOver {
-                    // 전체 화면을 어둡게 덮는 반투명 검은색 배경
-                    Color.black.opacity(0.4)
-                        .ignoresSafeArea()
-                    
-                    // 게임 종료 안내 문구
-                    Text("게임 종료!")
-                        .font(.system(size: 80, weight: .black))
-                        .foregroundColor(.white)
-                        // 8방향의 그림자를 중첩하여 매끄럽고 두꺼운 외곽선 효과 구현
-                        .shadow(color: .progressBottom, radius: 2, x:  3, y:  0)
-                        .shadow(color: .progressBottom, radius: 2, x: -3, y:  0)
-                        .shadow(color: .progressBottom, radius: 2, x:  0, y:  3)
-                        .shadow(color: .progressBottom, radius: 2, x:  0, y: -3)
-                        .shadow(color: .progressBottom, radius: 2, x:  2, y:  2)
-                        .shadow(color: .progressBottom, radius: 2, x: -2, y: -2)
-                        .shadow(color: .progressBottom, radius: 2, x:  2, y: -2)
-                        .shadow(color: .progressBottom, radius: 2, x: -2, y:  2)
-                        // 하단으로 떨어지는 입체 그림자 추가
-                        .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 10)
-                        .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                        .transition(.scale(scale: 0.5).combined(with: .opacity))
-                }
-                
-                // 최종 점수를 보여주는 스코어 화면 호출 레이어
-                if showScoreView {
-                    ScoreView(viewModel: ScoreViewModel(red: viewModel.finalRedScore, blue: viewModel.finalBlueScore)) {
-                        // 스코어 화면에서 다시하기 버튼 클릭 시 실행되는 클로저
-                        withAnimation(.easeInOut(duration: 0.5)) {
-                            showScoreView = false
-                        }
-                        // 스코어 화면이 닫히는 애니메이션 완료 후 상위 인트로 컴포넌트로 제어권 전달
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                            onRestartToIntro()
-                        }
-                    }
-                    // 화면 위에서 아래로 떨어지는 트랜지션 효과 적용
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .zIndex(100)
                 }
             }
-            // 화면 크기 변화(가로/세로 전환 등) 감지 시 게임 시작 로직 실행
-            .onChange(of: geo.size) { newSize in
+            .onChange(of: geo.size) { _, newSize in
                 if newSize.width > newSize.height && viewModel.tiles.isEmpty {
-                    viewModel.startGame(in: newSize, predefinedTiles: predefinedTiles)
+                    viewModel.startGame(gameTiles: gameTiles)
                 }
             }
-            // 타이머 시간 변화를 감지하여 5초 이하일 때 깜빡임 애니메이션 반복 실행
-            .onChange(of: viewModel.timeRemaining) { time in
+            .onChange(of: viewModel.timeRemaining) { _, time in
                 if time <= 5.0 && time > 0 {
                     if !isBlinking {
                         withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {
@@ -184,8 +76,7 @@ struct GameView: View {
                     isBlinking = false
                 }
             }
-            // 게임 종료 상태 변경 감지 시 3초 대기 후 스코어 화면 호출
-            .onChange(of: viewModel.isGameOver) { isOver in
+            .onChange(of: viewModel.isGameOver) { _, isOver in
                 if isOver {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
                         withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
@@ -194,12 +85,139 @@ struct GameView: View {
                     }
                 }
             }
-            // 뷰가 나타날 때 게임 초기 설정 실행
             .onAppear {
                 if geo.size.width > geo.size.height && viewModel.tiles.isEmpty {
-                    viewModel.startGame(in: geo.size, predefinedTiles: predefinedTiles)
+                    viewModel.startGame(gameTiles: gameTiles)
                 }
             }
         }
+        .navigationBarBackButtonHidden(true)
+        .navigationBarHidden(true)
     }
+    
+    @ViewBuilder
+    private func tileBoard(geo: GeometryProxy, scaleRatio: CGFloat) -> some View {
+        ZStack {
+            ForEach(viewModel.tiles) { tile in
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(tile.color == .red ? Color.redTile : Color.blueTile)
+                    .frame(width: 80, height: 80)
+                    .rotation3DEffect(
+                        .degrees(tile.color == .red ? 0 : 180),
+                        axis: (x: 0.0, y: 1.0, z: 0.0)
+                    )
+                    .rotationEffect(.degrees(tile.rotationAngle))
+                    .position(x: tile.boardX, y: tile.boardY)
+                    .onTapGesture {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                            viewModel.flipTile(id: tile.id)
+                        }
+                    }
+            }
+        }
+        .frame(width: viewModel.boardSize.width, height: viewModel.boardSize.height)
+        .scaleEffect(scaleRatio)
+        .position(x: geo.size.width / 2, y: geo.size.height / 2)
+    }
+    
+    @ViewBuilder
+    private func topTimerBar(geo: GeometryProxy) -> some View {
+        HStack(spacing: 12) {
+            Text("\(Int(ceil(viewModel.timeRemaining)))초")
+                .font(.system(size: 16, weight: .black))
+                .foregroundColor(.timerText)
+                .frame(width: 60, height: 36)
+                .background(Color.timerBg)
+                .cornerRadius(18)
+            
+            GeometryReader { barGeo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Color.progressBg)
+                    
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(
+                            LinearGradient(
+                                gradient: Gradient(colors: [.progressTop, .progressBottom]),
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .frame(width: barGeo.size.width * CGFloat(viewModel.timeRemaining / viewModel.totalTime))
+                        .animation(.linear(duration: 0.1), value: viewModel.timeRemaining)
+                }
+            }
+            .frame(height: 16)
+            .frame(maxHeight: .infinity, alignment: .center)
+        }
+        .padding(.horizontal, 40)
+        .padding(.top, geo.safeAreaInsets.top > 0 ? geo.safeAreaInsets.top : 20)
+        .frame(height: 60)
+    }
+    
+    @ViewBuilder
+    private func warningBorder() -> some View {
+        if viewModel.timeRemaining <= 5.0 && viewModel.timeRemaining > 0 {
+            RoundedRectangle(cornerRadius: 58, style: .continuous)
+                .stroke(
+                    LinearGradient(
+                        gradient: Gradient(colors: [.progressTop, .progressBottom]),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 16
+                )
+                .blur(radius: 8)
+                .clipShape(RoundedRectangle(cornerRadius: 58, style: .continuous))
+                .ignoresSafeArea()
+                .opacity(isBlinking ? 1.0 : 0.5)
+        }
+    }
+    
+    @ViewBuilder
+    private func gameOverOverlay(geo: GeometryProxy) -> some View {
+        if viewModel.isGameOver {
+            Color.black.opacity(0.4)
+                .ignoresSafeArea()
+            
+            Text("게임 종료!")
+                .font(.system(size: 80, weight: .black))
+                .foregroundColor(.white)
+                .shadow(color: .progressBottom, radius: 2, x:  3, y:  0)
+                .shadow(color: .progressBottom, radius: 2, x: -3, y:  0)
+                .shadow(color: .progressBottom, radius: 2, x:  0, y:  3)
+                .shadow(color: .progressBottom, radius: 2, x:  0, y: -3)
+                .shadow(color: .progressBottom, radius: 2, x:  2, y:  2)
+                .shadow(color: .progressBottom, radius: 2, x: -2, y: -2)
+                .shadow(color: .progressBottom, radius: 2, x:  2, y: -2)
+                .shadow(color: .progressBottom, radius: 2, x: -2, y:  2)
+                .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 10)
+                .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                .transition(.scale(scale: 0.5).combined(with: .opacity))
+        }
+    }
+    
+    @ViewBuilder
+    private func scoreViewOverlay() -> some View {
+        if showScoreView {
+            ScoreView(
+                viewModel: ScoreViewModel(red: viewModel.finalRedScore, blue: viewModel.finalBlueScore),
+                onRestartGame: {
+                    // 재시작 패킷 송신 및 수신 로직 연동 처리
+                    viewModel.sendRestartMessage()
+                },
+                onExitToLobby: {
+                    withAnimation(.easeInOut(duration: 0.5)) {
+                        showScoreView = false
+                    }
+                }
+            )
+            .transition(.move(edge: .top).combined(with: .opacity))
+            .zIndex(100)
+        }
+    }
+}
+
+#Preview(traits: .landscapeLeft) {
+    GameView()
 }

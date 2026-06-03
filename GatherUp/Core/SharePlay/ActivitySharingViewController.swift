@@ -16,7 +16,7 @@ struct ActivitySharingViewController: UIViewControllerRepresentable {
     // 외부에 선언된 고유 SharePlay 액티비티 주입 수신
     let activity: GatherUpActivity
     
-    /// UIKit 뷰컨트롤러를 생성하여 SwiftUI 레이어에 매핑하는 메서드
+    // UIKit 뷰컨트롤러를 생성하여 SwiftUI 레이어에 매핑하는 메서드
     func makeUIViewController(context: Context) -> UIViewController {
         do {
             // Apple 공식 SharePlay 초대/연락처 피커 뷰컨트롤러 초기화 시도

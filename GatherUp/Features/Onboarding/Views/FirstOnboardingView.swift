@@ -11,7 +11,6 @@ struct FirstOnboardingView: View {
     var body: some View {
         
         ZStack {
-            //
             VStack(spacing: 24) {
                 
                 RoundedRectangle(cornerRadius: 16)
