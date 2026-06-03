@@ -4,7 +4,6 @@
 //
 //  Created by 채유성 on 5/30/26.
 //
-// TODO: 추후 UI 변경해야함
 
 import SwiftUI
 import GroupActivities
@@ -16,32 +15,67 @@ struct MainView: View {
     var body: some View {
         NavigationStack {
             ZStack {
+                
                 Image("MainPageBG")
                     .resizable()
                     .scaledToFill()
                     .ignoresSafeArea()
                 
-                
-                
-                VStack() {
+                VStack {
                     
+                    // 상단 버튼 영역 (도움말, 음소거)
+                    HStack {
+                        Spacer()
+                        
+                        HStack(spacing: 14) {
+                            
+                            Button {
+                                // TODO: 온보딩 열리게 하는 기능 넣기
+                            } label: {
+                                Image(systemName: "questionmark.circle")
+                                    .font(.system(size: 20))
+                                    .foregroundColor(.black)
+                                    .frame(width: 34, height: 34)
+                                    .background(Color.white)
+                                    .clipShape(Circle())
+                            }
+                            
+                            Button {
+                                // TODO: 음소거 기능 넣기
+                            } label: {
+                                Image(systemName: "speaker.wave.2.fill")
+                                    .font(.system(size: 20))
+                                    .foregroundColor(.black)
+                                    .frame(width: 34, height: 34)
+                                    .background(Color.white)
+                                    .clipShape(Circle())
+                            }
+                        }
+                    }
+                    .padding(.top, 50)
+                    .padding(.trailing, 16)
+                    
+                    Spacer().frame(height: 31)   // 상단 버튼들과메인 로고 간격
+                    
+                    // 메인 로고 (모여라!) 이미지
                     Image("MainLogo")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 304, height: 218)
                     
-                    Spacer().frame(height: 36)
+                    Spacer().frame(height: 36)   // 메인 로고와 캐릭터 간격
                     
+                    // 캐릭터 이미지
                     Image("MainCharacter")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 209.35, height: 356)
                     
-                    Spacer().frame(height: 24)
+                    Spacer().frame(height: 24)   // 캐릭터와 쉐어플레이 버튼 간격
                     
+                    // SharePlay 버튼
                     Button {
-                        // SharePlay 시스템 세션 활성화 + 참여자 초대 UI 호출
-                        // Models 파일로 이동
+                        
                         Task {
                             do {
                                 _ = try await GatherUpActivity().activate()
@@ -50,21 +84,23 @@ struct MainView: View {
                                 print("SharePlay activation failed:", error)
                             }
                         }
+                        
                     } label: {
+                        
                         HStack(spacing: 12) {
                             Image(systemName: "shareplay")
                             Text("SharePlay")
                         }
                         .font(.title3)
-                        .frame(width: 199, height: 57)
+                        .frame(width: 175, height: 49)
                         .foregroundColor(.white)
-                        //                        .padding(.vertical, 14)
-                        //                        .padding(.horizontal, 24)
-                        .background(Color.black) // 디자인 시스템으로 변경
+                        .background(Color.black)
                         .cornerRadius(12)
                     }
+                    
+                    Spacer()
                 }
-                .padding()
+                .frame(maxHeight: .infinity)
             }
             
             // LobbyView로 라우팅 (SharePlay 연결 완료 시)
