@@ -253,3 +253,8 @@ class LobbyViewModel: ObservableObject {
         tasks.insert(task)
     }
 }
+
+// 이부분은 아직 걸들면 안되려나..?
+//struct Player: Identifiable{
+//    let id = U
+//}

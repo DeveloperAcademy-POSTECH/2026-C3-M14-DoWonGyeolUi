@@ -9,7 +9,7 @@
 import GroupActivities
 import SwiftUI
 
-//MARK: - LoobyView
+//MARK: - LobbyView
 struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
     
@@ -17,15 +17,15 @@ struct LobbyView: View {
         
         
         ZStack {
-            Color.bgAsset.ignoresSafeArea()
+            Color.LobbyBG.ignoresSafeArea()
             
             //나중에 컴포넌트(LobbyTitle로 뺴기)
             VStack{
                 Text("대기실")
                     .font(.custom("TmoneyRoundWind-ExtraBold", size: 20))
-                    .foregroundColor(Color(.gray)) //색상 시스템으로 수정해야 함
+                    .foregroundColor(Color.orange08) //색상 시스템으로 수정해야 함
                     .frame(width: 152, height: 50)
-                    .background(Color(.secondarySystemBackground))
+                    .background(Color.lobbyTitleBG)
                     .clipShape(
                         UnevenRoundedRectangle(
                             bottomLeadingRadius: 24,
@@ -53,37 +53,84 @@ struct LobbyView: View {
                     //speaker.wave.2.fill
                 }
                 .padding(.horizontal, 60)//48, 56 중에 고민 이 나으려나
-                .padding(.top, 20)
+                .padding(.top)
                 
                 Spacer()
-            }
-            HStack(spacing: 60) {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("대기실")
-                        .font(.system(size: 40, weight: .black))
-                    Text("팀원들이 모두 모이면\n게임 시작 버튼을 눌러주세요.")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundColor(.gray)
-                        .lineSpacing(6)
+                //PlayerProfile
+                VStack(spacing: 8){
+                    ZStack{
+                        Circle()
+                            .fill(.pink) //avatarBG
+                            .frame(width: 115, height: 115)
+                        
+                        //캐릭터 이미지 삽입
+                    }
+                    
+                    Text("팀원 1")
+                        .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                        .foregroundColor(.red05)
                 }
                 
-                VStack(spacing: 20) {
-                    Button(action: { lobbyVM.triggerGameStart() }) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "play.fill")
-                            //play.circle, play.circle.fill, play.fill
-                            Text("게임 시작")
+                Spacer()
+                
+                //bottomBar
+                HStack(spacing: 60) {
+                    //관전인원
+                    HStack{
+                        Button(action: { lobbyVM.triggerGameStart() }) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "person.3.fill")
+                                //play.circle, play.circle.fill, play.fill
+                                
+                                //이후 인원 수로 대체
+                                Text("+3")
+                            }
+                            //.font(.system(size: 22, weight: .bold))
+                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                            .foregroundColor(.brown) //커스텀 컬러 지정
+                            //.frame(width: 125, height: 48)
+                            //.background(Color.orange)
+                            //.cornerRadius(16)
                         }
-                        //.font(.system(size: 22, weight: .bold))
-                        .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                        .foregroundColor(.white)
-                        .frame(width: 125, height: 48)
-                        .background(Color.orange)
-                        .cornerRadius(16)
                     }
+                    Spacer()
+                    
+                    HStack(spacing: 10){
+                        Button(action: { lobbyVM.triggerGameStart() }) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "plus.circle.fill")
+                                //play.circle, play.circle.fill, play.fill
+                                Text("초대하기")
+                            }
+                            //.font(.system(size: 22, weight: .bold))
+                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                            .foregroundColor(Color.orange08)
+                            .frame(width: 125, height: 48)
+                            .background(Color(hex: "F9D68F"))
+                            .cornerRadius(16)
+                        }
+                        
+                        Button(action: { lobbyVM.triggerGameStart() }) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "play.fill")
+                                //play.circle, play.circle.fill, play.fill
+                                Text("게임 시작")
+                            }
+                            //.font(.system(size: 22, weight: .bold))
+                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                            .foregroundColor(.white)
+                            .frame(width: 125, height: 48)
+                            .background(Color.orange05)
+                            .cornerRadius(16)
+                        }
+                    }
+                    
                 }
+                .padding(.horizontal, 60)
+                .padding(.vertical)
+                //.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            
         }
         .ignoresSafeArea()
         .navigationBarBackButtonHidden(true)
@@ -121,7 +168,7 @@ struct CircleIconButton: View{
         Button(action: action){
             Image(systemName: systemName)
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundColor(.brown) //컬러 수정하기
+                .foregroundColor(Color.orange08) //컬러 수정하기
                 .frame(width: 42, height: 42)
                 .background(Color(.white)) //컬러 수정하기
                 .cornerRadius(20)
@@ -129,6 +176,8 @@ struct CircleIconButton: View{
         }
     }
 }
+
+
 //struct TeamCard: View {
 //    let teamName: String
 //    let teamColor: Color
@@ -136,9 +185,9 @@ struct CircleIconButton: View{
 //    let players: [Player]
 //    let cardWidth: CGFloat
 //    let cardHeight: CGFloat
-//    
+//
 //    var body: some View {
-//        
+//
 //        VStack{
 //            Text("Team Card")
 //            HStack{
@@ -151,34 +200,44 @@ struct CircleIconButton: View{
 //                }
 //            }
 //        }
-//        
+//
 //    }
 //}
 
-struct Player: View{
-    let Name: String
+struct PlayerAvatar: View{
+    let name: String
     let teamColor: Color
-    let avatarColor: Color
+    let avatarBG: Color
     let avatarSize: CGFloat
     let nameSize: CGFloat
     
     var body: some View{
-        VStack{
+        VStack(spacing: 8){
             ZStack{
                 Circle()
+                    .fill(avatarBG)
+                    .frame(width: avatarSize, height: avatarSize)
+                
+                //캐릭터 이미지 삽입
             }
+            
+            Text(name)
+                .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                .foregroundColor(.red05)
         }
     }
 }
 
+
 //MARK: - Colors
 
 extension Color{
-    
+    static let LobbyBG = Color("sand_02")
+    static let lobbyTitleBG = Color(hex: "E5D8A5")
     static let redTeam = Color("red_01")
 }
 //MARK: - Preview
 #Preview(traits: .landscapeRight) {
     LobbyView(lobbyVM: LobbyViewModel())
-        //.previewInterfaceOrientation(.landscapeLeft)
+    //.previewInterfaceOrientation(.landscapeLeft)
 }
