@@ -55,15 +55,61 @@ class SharePlayManager: ObservableObject {
                         // 세션이 종료되었거나 시스템에 의해 무효화된 경우
                         // (통화 종료, 강제 종료, 네트워크 끊김 등)
                         else if case .invalidated = state {
+                            receiveTask?.cancel()
+                            self.receiveTask = nil
+                            self.messenger = nil
                             self.isSessionJoined = false // UI에서 로비/게임 상태 초기화
                             self.currentSession = nil // 이전 세션 참조 제거 (메모리/상태 정리)
+                            self.flippedTileID = nil //이하 동일 (초기화)
+                            self.currentStatus = .lobby
+                            self.redScore = 0
+                            self.blueScore = 0
+                            self.initialTiles = nil
+                            
                         }
                     }
                     .store(in: &self.cancellables)
                 
                 // 시스템이 감지한 SharePlay GroupSession에 참여 요청을 보내 연결 시작
                 session.join()
+                setupMessenger(for: session)
+                
             }
+        }
+    }
+    
+    private var messenger: GroupSessionMessenger?
+    private var receiveTask: Task<Void, Never>?
+    
+    @Published var currentStatus: GatherUpState.Status = .lobby
+    @Published var flippedTileID: UUID?
+    @Published var redScore = 0
+    @Published var blueScore = 0
+    @Published var initialTiles: [GameTile]?
+    
+    //메신저 생성
+    private func setupMessenger(for session: GroupSession<GatherUpActivity>) {
+        let messenger = GroupSessionMessenger(session: session)
+        self.messenger = messenger
+        
+        receiveTask?.cancel()
+        // GroupSession 메시지 스트림을 지속적으로 수신
+        receiveTask = Task {
+            for await (message, _) in messenger.messages(of: GatherUpState.self){
+                self.initialTiles = message.initialTiles
+                self.currentStatus = message.currentStatus
+                self.flippedTileID = message.flippedTileID
+                self.redScore = message.redScore
+                self.blueScore = message.blueScore
+            }
+        }
+    }
+    
+    //SharePlayManager에 메시지 송신
+    func send(_ state: GatherUpState) {
+        guard let messenger else {return}
+        Task {
+            try? await messenger.send(state)
         }
     }
 }
