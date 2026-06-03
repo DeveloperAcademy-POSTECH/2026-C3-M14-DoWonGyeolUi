@@ -7,10 +7,20 @@ class IntroViewModel: ObservableObject {
     
     @Published var currentPhase: IntroPhase = .title
     @Published var countdownText: String = "3"
-    @Published var generatedTiles: [GameTile] = []
+    @Published var gameTiles: [GameTile] = []
     @Published var visibleTileCount: Int = 0
     private var tileCancellable: AnyCancellable?
+    private var cancellables = Set<AnyCancellable>()
     
+    init() {
+        SharePlayManager.shared.$initialTiles
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] tiles in
+                guard let tiles else {return}
+                self?.gameTiles = tiles
+            }
+            .store(in: &cancellables)
+    }
     // 인트로 시퀀스 시작
     func startSequence() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
@@ -65,35 +75,23 @@ class IntroViewModel: ObservableObject {
         runCountdown()
     }
     
-    private func prepareTiles(isHost: Bool) {
-        if isHost {
-            generatedTiles()
-            
-        }
+    // 가상 보드판 기준 초기 타일 좌표 계산 및 생성
+    func generateTiles(isHost: Bool) {
         
-    }
+        guard isHost else {return}
+        
+       let tiles =  makeInitialTiles()
+        gameTiles = tiles
     
-    private func sendState(value: Int) {
-        guard let messenger = messenger else { return }
-        
-        // 새 규격에 맞춰 구조체 인스턴스 초기화 후 전송
-        let statePacket = GatherUpState(
-            currentStatus: value == -1 ? .intro : .lobby,
+        let packet = GatherUpState(
+            currentStatus: .intro,
             flippedTileID: nil,
             redScore: 0,
             blueScore: 0,
-            initialTiles: nil
-        )
+            initialTiles: tiles
+            )
+            SharePlayManager.shared.send(packet)
         
-        Task {
-            try? await messenger.send(statePacket)
-        }
     }
     
-    // 가상 보드판 기준 초기 타일 좌표 계산 및 생성
-    func generateTiles() {
-        self.generatedTiles = makeInitialTiles()
-    }
-    
-   
 }

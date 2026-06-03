@@ -22,13 +22,23 @@ class LobbyViewModel: ObservableObject {
     // MARK: User Action
     
     // 방장이 게임 시작 버튼을 누를 때 호출하는 함수
-    func triggerGameStart() {
-        
+    func sendGameStart() {
+        //시작 버튼을 누른 사용자를 임시 호스트로 지정.
         isHost = true
+        //호스트는 즉시 인트로로 진입
         isGameStarted = true
+        //인트로 진입을 알리는 메시지를 SharePlayManager에 송신.
+        let packet = GatherUpState(
+            currentStatus: .intro,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil
+        )
+        SharePlayManager.shared.send(packet)
     }
     
-   
+    
     
     // 방장이 타일 생성 (800x400 가상 보드판, 정중앙 시작, 16개 타일, 갭 100)
     
@@ -47,8 +57,6 @@ class LobbyViewModel: ObservableObject {
     // 타일 배열을 생성할 유저를 구분하기 위한 Bool값. triggerGameStart()시 지정됨.
     @Published var isHost = false
     
-    // 타일을 공유하기 위한 변수
-    @Published var sharedTiles: [GameTile] = []
     
     
     // MARK: Private Dependencies
@@ -56,34 +64,11 @@ class LobbyViewModel: ObservableObject {
     // SharePlay GroupSession 상태를 관리하는 글로벌 매니저
     private var manager = SharePlayManager.shared
     
-    // GroupSession 기반 메시지 송수신을 담당하는 채널 객체
-    private var messenger: GroupSessionMessenger?
-    
-    // Swift Concurrency Task 생명주기를 유지하기 위한 보관소
-    private var tasks = Set<Task<Void, Never>>()
-    
     // Combine 구독 생명주기 관리
     private var cancellables = Set<AnyCancellable>()
     
     
     // MARK: Session Observation
-    func incrementCount() {
-        count += 1
-        
-        guard let messenger = messenger else { return }
-        
-        let statePacket = GatherUpState(
-            currentStatus: .lobby,
-            flippedTileID: nil,
-            redScore: 0,
-            blueScore: 0,
-            initialTiles: nil
-        )
-        
-        Task {
-            try? await messenger.send(statePacket)
-        }
-    }
     
     init() {
         manager.$isSessionJoined
@@ -91,36 +76,23 @@ class LobbyViewModel: ObservableObject {
             .sink { [weak self] isJoined in
                 guard let self = self else { return }
                 
-                if isJoined, let session = self.manager.currentSession {
-                    self.setupMessenger(for: session)
+                if isJoined {
                     withAnimation(.easeInOut) {
                         self.isSessionActive = true
                     }
                 }
             }
             .store(in: &cancellables)
-    }
-    
-    
-    // MARK: Messaging Layer (GroupSession Stream)
-    
-    private func setupMessenger(for session: GroupSession<GatherUpActivity>) {
-        let messenger = GroupSessionMessenger(session: session)
-        self.messenger = messenger
         
-        let task = Task {
-            for await (message, _) in messenger.messages(of: GatherUpState.self) {
-                
-                if let tiles = message.initialTiles {
-                    self.sharedTiles = tiles
-                }
-                
-                if message.currentStatus == .intro {
+        manager.$currentStatus
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] status in
+                guard let self = self else { return }
+                if status == .intro {
                     self.isGameStarted = true
                 }
             }
-        }
-        
-        tasks.insert(task)
+            .store(in: &cancellables)
     }
 }
+

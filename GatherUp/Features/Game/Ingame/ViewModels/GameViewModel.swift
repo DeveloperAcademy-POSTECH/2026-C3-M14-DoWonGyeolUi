@@ -6,13 +6,11 @@ import GroupActivities
 // 게임 전반 상태 및 비즈니스 로직 관리 뷰 모델
 class GameViewModel: ObservableObject {
     
-    private var messenger: GroupSessionMessenger?
-    private var receiveTask: Task<Void, Never>?
-    
     @Published var tiles: [GameTile] = []
     @Published var timeRemaining: Double = 30.0
     let totalTime: Double = 30.0
     private var timerSubscription: AnyCancellable?
+    private var cancellable = Set<AnyCancellable>()
     @Published var isGameOver: Bool = false
     
     // 공유된 재시작 타일 데이터 수신 상태 변수
@@ -23,40 +21,18 @@ class GameViewModel: ObservableObject {
     let boardSize = CGSize(width: 800, height: 400)
     
     init() {
-        if let session = SharePlayManager.shared.currentSession {
-            setupMessenger(session)
-        }
+        SharePlayManager.shared.$flippedTileID
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] id in
+                guard let id else {return}
+                self?.applyRemoteFlip(id)
+            }
+            .store(in: &cancellable)
     }
     
     // 메모리 해제 및 백그라운드 작업 취소 처리
     deinit {
-        receiveTask?.cancel()
         timerSubscription?.cancel()
-    }
-    
-    // 메신저 초기화 및 수신 대기 루프 (순환 참조 방지 처리)
-    private func setupMessenger(_ session: GroupSession<GatherUpActivity>) {
-        messenger = GroupSessionMessenger(session: session)
-        receiveTask = Task { [weak self] in
-            guard let messenger = self?.messenger else { return }
-            for await (message, _) in messenger.messages(of: GatherUpState.self) {
-                guard let self = self else { break }
-                
-                // 재시작 패킷 수신 처리
-                if message.currentStatus == .intro, let newTiles = message.initialTiles {
-                    DispatchQueue.main.async {
-                        self.restartRequestedWithTiles = newTiles
-                    }
-                    continue
-                }
-                
-                guard let tileID = message.flippedTileID else { continue }
-                
-                DispatchQueue.main.async {
-                    self.applyRemoteFlip(tileID)
-                }
-            }
-        }
     }
     
     // 원격 타일 뒤집기 적용
@@ -69,8 +45,8 @@ class GameViewModel: ObservableObject {
     }
     
     // 게임 데이터 세팅 및 시작
-    func startGame(predefinedTiles: [GameTile]? = nil) {
-        if let tiles = predefinedTiles, !tiles.isEmpty {
+    func startGame(gameTiles: [GameTile]? = nil) {
+        if let tiles = gameTiles, !tiles.isEmpty {
             self.tiles = tiles
         } else {
             self.tiles = []
@@ -102,9 +78,9 @@ class GameViewModel: ObservableObject {
     
     // 타일 뒤집기 이벤트 송신
     private func sendFlipEvent(_ id: UUID) {
-        guard let messenger = messenger else { return }
         let packet = GatherUpState(currentStatus: .playing, flippedTileID: id, redScore: 0, blueScore: 0, initialTiles: nil)
-        Task { try? await messenger.send(packet) }
+        
+        SharePlayManager.shared.send(packet)
     }
     
     // 로컬 타일 터치 처리 및 이벤트 송신 호출
@@ -127,16 +103,11 @@ class GameViewModel: ObservableObject {
             blueScore: 0,
             initialTiles: newTiles
         )
+        SharePlayManager.shared.send(packet)
         
-        Task {
-            try? await messenger?.send(packet)
-            
-            DispatchQueue.main.async {
-                self.restartRequestedWithTiles = newTiles
-            }
+        DispatchQueue.main.async {
+            self.restartRequestedWithTiles = newTiles
         }
     }
-    
-    // 재시작 타일 생성기
-    
 }
+

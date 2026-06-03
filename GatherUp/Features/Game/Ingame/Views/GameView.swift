@@ -27,7 +27,7 @@ struct GameView: View {
     @State private var isBlinking = false
     @State private var showScoreView = false
     
-    var predefinedTiles: [GameTile] = []
+    var gameTiles: [GameTile] = []
     
     // 공유받은 신규 타일 배열의 상위 뷰 전달용 클로저
     var onRestartToIntro: ([GameTile]) -> Void = { _ in }
@@ -62,7 +62,7 @@ struct GameView: View {
             }
             .onChange(of: geo.size) { _, newSize in
                 if newSize.width > newSize.height && viewModel.tiles.isEmpty {
-                    viewModel.startGame(predefinedTiles: predefinedTiles)
+                    viewModel.startGame(gameTiles: gameTiles)
                 }
             }
             .onChange(of: viewModel.timeRemaining) { _, time in
@@ -87,7 +87,7 @@ struct GameView: View {
             }
             .onAppear {
                 if geo.size.width > geo.size.height && viewModel.tiles.isEmpty {
-                    viewModel.startGame(predefinedTiles: predefinedTiles)
+                    viewModel.startGame(gameTiles: gameTiles)
                 }
             }
         }
