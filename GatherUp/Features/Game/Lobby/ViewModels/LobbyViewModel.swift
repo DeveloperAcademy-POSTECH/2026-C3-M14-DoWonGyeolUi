@@ -254,7 +254,13 @@ class LobbyViewModel: ObservableObject {
     }
 }
 
-// 이부분은 아직 걸들면 안되려나..?
-//struct Player: Identifiable{
-//    let id = U
-//}
+//이부분은 아직 걸들면 안되려나..?
+struct Player: Identifiable{
+    let id = UUID()
+    let name: String()
+    let team: Team
+}
+enum Team{
+    case red
+    case blue
+}
