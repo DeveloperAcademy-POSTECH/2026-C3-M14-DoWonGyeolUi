@@ -9,6 +9,7 @@
 import GroupActivities
 import SwiftUI
 
+//MARK: - LoobyView
 struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
     
@@ -62,4 +63,15 @@ struct LobbyView: View {
             }
         }
     }
+}
+
+//MARK: - Lobby Sections
+
+//MARK: - Components
+
+
+//MARK: - Preview
+#Preview(traits: .landscapeRight) {
+    LobbyView(lobbyVM: LobbyViewModel())
+        //.previewInterfaceOrientation(.landscapeLeft)
 }
