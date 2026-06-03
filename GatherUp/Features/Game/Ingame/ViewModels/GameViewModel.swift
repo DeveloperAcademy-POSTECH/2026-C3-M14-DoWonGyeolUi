@@ -21,11 +21,27 @@ class GameViewModel: ObservableObject {
     let boardSize = CGSize(width: 800, height: 400)
     
     init() {
+        //타일 뒤집힘 이벤트 발생 시 원격으로 동기화하는 구독 생성.
         SharePlayManager.shared.$flippedTileID
             .receive(on: DispatchQueue.main)
             .sink { [weak self] id in
                 guard let id else {return}
                 self?.applyRemoteFlip(id)
+            }
+            .store(in: &cancellable)
+        
+        //현재 상태 변화가 있을 시 새 게임을 준비하도록 하는 구독 생성.
+        SharePlayManager.shared.$currentStatus
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] status in
+                guard let self else { return }
+                guard status == .intro else { return }
+                guard self.isGameOver else { return }
+                guard let tiles = SharePlayManager.shared.initialTiles else { return }
+                
+                self.restartTiles = tiles
+                self.isGameOver = false
+                self.timeRemaining = 30.0
             }
             .store(in: &cancellable)
     }

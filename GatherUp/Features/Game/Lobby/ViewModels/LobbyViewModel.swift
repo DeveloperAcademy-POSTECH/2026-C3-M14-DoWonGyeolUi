@@ -19,30 +19,6 @@ internal import Combine
 @MainActor
 class LobbyViewModel: ObservableObject {
     
-    // MARK: User Action
-    
-    // 방장이 게임 시작 버튼을 누를 때 호출하는 함수
-    func sendGameStart() {
-        //시작 버튼을 누른 사용자를 임시 호스트로 지정.
-        isHost = true
-        //호스트는 즉시 인트로로 진입
-        isGameStarted = true
-        //인트로 진입을 알리는 메시지를 SharePlayManager에 송신.
-        let packet = GatherUpState(
-            currentStatus: .intro,
-            flippedTileID: nil,
-            redScore: 0,
-            blueScore: 0,
-            initialTiles: nil
-        )
-        SharePlayManager.shared.send(packet)
-    }
-    
-    
-    
-    // 방장이 타일 생성 (800x400 가상 보드판, 정중앙 시작, 16개 타일, 갭 100)
-    
-    
     // MARK: Published Properties (State & Routing)
     
     // SharePlay GroupSession을 통해 참여자 간 실시간 동기화되는 게임 상태 값
@@ -93,6 +69,26 @@ class LobbyViewModel: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+    }
+    
+    
+    // MARK: User Action
+    
+    // 방장이 게임 시작 버튼을 누를 때 호출하는 함수
+    func sendGameStart() {
+        //시작 버튼을 누른 사용자를 임시 호스트로 지정.
+        isHost = true
+        //호스트는 즉시 인트로로 진입
+        isGameStarted = true
+        //인트로 진입을 알리는 메시지를 SharePlayManager에 송신.
+        let packet = GatherUpState(
+            currentStatus: .intro,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil
+        )
+        SharePlayManager.shared.send(packet)
     }
 }
 
