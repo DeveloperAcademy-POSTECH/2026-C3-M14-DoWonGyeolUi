@@ -1,0 +1,17 @@
+{
+  "data" : [
+    {
+      "filename" : "TmoneyRoundWindExtraBold.otf",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "TmoneyRoundWindExtraBold 1.otf",
+      "idiom" : "iphone",
+      "universal-type-identifier" : "public.opentype-font"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

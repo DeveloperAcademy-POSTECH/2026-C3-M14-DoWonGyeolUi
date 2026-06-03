@@ -33,7 +33,8 @@ struct LobbyView: View {
                             Image(systemName: "play.fill")
                             Text("게임 시작")
                         }
-                        .font(.system(size: 22, weight: .bold))
+                        //.font(.system(size: 22, weight: .bold))
+                        .font(.custom("TmoneyRoundWindRegular", size: 22))
                         .foregroundColor(.white)
                         .frame(width: 220, height: 64)
                         .background(Color.orange)
