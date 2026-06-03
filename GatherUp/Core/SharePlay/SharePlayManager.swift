@@ -55,6 +55,9 @@ class SharePlayManager: ObservableObject {
                         // 세션이 종료되었거나 시스템에 의해 무효화된 경우
                         // (통화 종료, 강제 종료, 네트워크 끊김 등)
                         else if case .invalidated = state {
+                            receiveTask?.cancel()
+                            self.receiveTask = nil
+                            self.messenger = nil
                             self.isSessionJoined = false // UI에서 로비/게임 상태 초기화
                             self.currentSession = nil // 이전 세션 참조 제거 (메모리/상태 정리)
                             self.flippedTileID = nil //이하 동일 (초기화)
@@ -62,7 +65,7 @@ class SharePlayManager: ObservableObject {
                             self.redScore = 0
                             self.blueScore = 0
                             self.initialTiles = nil
-                            receiveTask?.cancel()
+                            
                         }
                     }
                     .store(in: &self.cancellables)
@@ -105,8 +108,8 @@ class SharePlayManager: ObservableObject {
     //SharePlayManager에 메시지 송신
     func send(_ state: GatherUpState) {
         guard let messenger else {return}
-            Task {
-                try? await messenger.send(state)
-            }
+        Task {
+            try? await messenger.send(state)
+        }
     }
 }

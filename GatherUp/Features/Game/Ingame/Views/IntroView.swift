@@ -82,13 +82,13 @@ struct IntroView: View {
                         
                     case .finished:
                         GameView(gameTiles: viewModel.gameTiles,
-                            // 하위 뷰에서 전달된 신규 원본 타일 데이터 수신 및 적용
-                            onRestartToIntro: { sharedNewTiles in
-                                // 수신된 신규 타일 배열 데이터 갱신
-                                viewModel.gameTiles = sharedNewTiles
-                                // 카운트다운 재시작 호출
-                                viewModel.restartCountdown()
-                            }
+                                 // 하위 뷰에서 전달된 신규 원본 타일 데이터 수신 및 적용
+                                 onRestartToIntro: { restartTiles in
+                            // 수신된 신규 타일 배열 데이터 갱신
+                            viewModel.gameTiles = restartTiles
+                            // 카운트다운 재시작 호출
+                            viewModel.restartCountdown()
+                        }
                         )
                         .transition(.opacity)
                         .zIndex(100)

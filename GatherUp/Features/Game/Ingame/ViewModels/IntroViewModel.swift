@@ -80,17 +80,17 @@ class IntroViewModel: ObservableObject {
         
         guard isHost else {return}
         
-       let tiles =  makeInitialTiles()
+        let tiles =  makeInitialTiles()
         gameTiles = tiles
-    
+        
         let packet = GatherUpState(
             currentStatus: .intro,
             flippedTileID: nil,
             redScore: 0,
             blueScore: 0,
             initialTiles: tiles
-            )
-            SharePlayManager.shared.send(packet)
+        )
+        SharePlayManager.shared.send(packet)
         
     }
     

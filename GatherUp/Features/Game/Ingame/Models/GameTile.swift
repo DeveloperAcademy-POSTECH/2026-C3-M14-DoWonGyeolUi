@@ -47,7 +47,7 @@ struct GameTile: Identifiable, Codable, Equatable {
 
 //타일 생성 전역 함수
 func makeInitialTiles() -> [GameTile] {
-    var newTiles: [GameTile] = []
+    var InitialTiles: [GameTile] = []
     let colors: [TileColor] = Array(repeating: .red, count: 8) + Array(repeating: .blue, count: 8)
     let shuffled = colors.shuffled()
     let boardSize = CGSize(width: 800, height: 400)
@@ -65,7 +65,7 @@ func makeInitialTiles() -> [GameTile] {
     for (index, color) in shuffled.enumerated() {
         if index == 0 {
             let randomRotation = Double.random(in: -45...45)
-            newTiles.append(GameTile(color: color, boardX: center.x, boardY: center.y, rotationAngle: randomRotation))
+            InitialTiles.append(GameTile(color: color, boardX: center.x, boardY: center.y, rotationAngle: randomRotation))
             continue
         }
         
@@ -87,7 +87,7 @@ func makeInitialTiles() -> [GameTile] {
                 randomY = max(minY, min(randomY, maxY))
                 
                 var isOverlapping = false
-                for existingTile in newTiles {
+                for existingTile in InitialTiles {
                     let dx = randomX - existingTile.boardX
                     let dy = randomY - existingTile.boardY
                     if sqrt(dx*dx + dy*dy) < minDistance {
@@ -97,7 +97,7 @@ func makeInitialTiles() -> [GameTile] {
                 }
                 
                 if !isOverlapping {
-                    newTiles.append(GameTile(color: color, boardX: randomX, boardY: randomY, rotationAngle: Double.random(in: -45...45)))
+                    InitialTiles.append(GameTile(color: color, boardX: randomX, boardY: randomY, rotationAngle: Double.random(in: -45...45)))
                     isPlaced = true
                     foundSpot = true
                     break
@@ -106,5 +106,5 @@ func makeInitialTiles() -> [GameTile] {
             if !foundSpot { currentRadius += 10 }
         }
     }
-    return newTiles
+    return InitialTiles
 }

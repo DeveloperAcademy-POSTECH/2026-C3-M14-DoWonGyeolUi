@@ -14,7 +14,7 @@ class GameViewModel: ObservableObject {
     @Published var isGameOver: Bool = false
     
     // 공유된 재시작 타일 데이터 수신 상태 변수
-    @Published var restartRequestedWithTiles: [GameTile]? = nil
+    @Published var restartTiles: [GameTile]? = nil
     
     var finalRedScore: Int { tiles.filter { $0.color == .red }.count }
     var finalBlueScore: Int { tiles.filter { $0.color == .blue }.count }
@@ -94,19 +94,19 @@ class GameViewModel: ObservableObject {
     
     // 재시작 패킷 전송 및 로컬 화면 전환 트리거
     func sendRestartMessage() {
-        let newTiles = makeInitialTiles()
+        let restartTiles = makeInitialTiles()
         
         let packet = GatherUpState(
             currentStatus: .intro,
             flippedTileID: nil,
             redScore: 0,
             blueScore: 0,
-            initialTiles: newTiles
+            initialTiles: restartTiles
         )
         SharePlayManager.shared.send(packet)
         
         DispatchQueue.main.async {
-            self.restartRequestedWithTiles = newTiles
+            self.restartTiles = restartTiles
         }
     }
 }

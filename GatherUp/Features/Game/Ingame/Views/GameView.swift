@@ -48,8 +48,8 @@ struct GameView: View {
                 scoreViewOverlay()
             }
             // 재시작 패킷 수신 감지 및 동기화 처리
-            .onChange(of: viewModel.restartRequestedWithTiles) { _, sharedNewTiles in
-                if let tiles = sharedNewTiles {
+            .onChange(of: viewModel.restartTiles) { _, restartTiles in
+                if let tiles = restartTiles {
                     // 스코어 화면 종료 처리
                     withAnimation(.easeInOut(duration: 0.5)) {
                         showScoreView = false
