@@ -10,9 +10,22 @@
 		5A1A18D82FC7DD3400782415 /* GatherUp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GatherUp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		4DA3A9A42FD0078D00087FB8 /* Exceptions for "GatherUp" folder in "GatherUp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 5A1A18D72FC7DD3400782415 /* GatherUp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5A1A18DA2FC7DD3400782415 /* GatherUp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4DA3A9A42FD0078D00087FB8 /* Exceptions for "GatherUp" folder in "GatherUp" target */,
+			);
 			path = GatherUp;
 			sourceTree = "<group>";
 		};
@@ -260,6 +273,7 @@
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = X9PMC2ZU5N;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GatherUp/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -299,6 +313,7 @@
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = X9PMC2ZU5N;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GatherUp/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
