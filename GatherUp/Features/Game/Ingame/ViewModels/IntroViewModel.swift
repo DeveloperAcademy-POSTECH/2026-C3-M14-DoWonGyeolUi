@@ -7,10 +7,20 @@ class IntroViewModel: ObservableObject {
     
     @Published var currentPhase: IntroPhase = .title
     @Published var countdownText: String = "3"
-    @Published var generatedTiles: [GameTile] = []
+    @Published var gameTiles: [GameTile] = []
     @Published var visibleTileCount: Int = 0
     private var tileCancellable: AnyCancellable?
+    private var cancellables = Set<AnyCancellable>()
     
+    init() {
+        SharePlayManager.shared.$initialTiles
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] tiles in
+                guard let tiles else {return}
+                self?.gameTiles = tiles
+            }
+            .store(in: &cancellables)
+    }
     // 인트로 시퀀스 시작
     func startSequence() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
@@ -66,58 +76,22 @@ class IntroViewModel: ObservableObject {
     }
     
     // 가상 보드판 기준 초기 타일 좌표 계산 및 생성
-    func generateTiles() {
-        var newTiles: [GameTile] = []
-        let colors: [TileColor] = Array(repeating: .red, count: 8) + Array(repeating: .blue, count: 8)
-        let shuffledColors = colors.shuffled()
+    func generateTiles(isHost: Bool) {
         
-        let tileSize: CGFloat = 80
-        let minDistance: CGFloat = 90
+        guard isHost else {return}
         
-        let boardWidth: CGFloat = 800
-        let boardHeight: CGFloat = 400
+        let tiles =  makeInitialTiles()
+        gameTiles = tiles
         
-        let minX: CGFloat = tileSize / 2 + 20
-        let maxX: CGFloat = boardWidth - (tileSize / 2) - 20
-        let minY: CGFloat = tileSize / 2 + 70
-        let maxY: CGFloat = boardHeight - (tileSize / 2) - 20
+        let packet = GatherUpState(
+            currentStatus: .intro,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: tiles
+        )
+        SharePlayManager.shared.send(packet)
         
-        for color in shuffledColors {
-            var randomX: CGFloat = 0
-            var randomY: CGFloat = 0
-            var isOverlapping = true
-            var attempts = 0
-            
-            while isOverlapping && attempts < 2000 {
-                randomX = CGFloat.random(in: minX...maxX)
-                randomY = CGFloat.random(in: minY...maxY)
-                isOverlapping = false
-                
-                for existingTile in newTiles {
-                    let dx = randomX - existingTile.boardX
-                    let dy = randomY - existingTile.boardY
-                    let distance = sqrt(dx*dx + dy*dy)
-
-                    if distance < minDistance {
-                        isOverlapping = true
-                        break
-                    }
-                }
-                attempts += 1
-            }
-            
-            let randomRotation = Double.random(in: -45...45)
-            
-            newTiles.append(
-                GameTile(
-                    color: color,
-                    boardX: randomX,
-                    boardY: randomY,
-                    rotationAngle: randomRotation
-                )
-            )
-        }
-        
-        self.generatedTiles = newTiles
     }
+    
 }
