@@ -21,6 +21,8 @@ class LobbyViewModel: ObservableObject {
     
     // MARK: User Action
     
+    @Published var isHost = false
+    
     // 방장이 게임 시작 버튼을 누를 때 호출하는 함수
     func triggerGameStart() {
         
@@ -166,6 +168,7 @@ class LobbyViewModel: ObservableObject {
     }
     
     // MARK: Published Properties (State & Routing)
+   
     
     // SharePlay GroupSession을 통해 참여자 간 실시간 동기화되는 게임 상태 값
     @Published var count = 0

@@ -54,7 +54,7 @@ struct LobbyView: View {
     
         .navigationDestination(isPresented: $lobbyVM.isGameStarted) {
             IntroView(
-                isHost: $lobbyVM.isHost
+                isHost: lobbyVM.isHost
             )
         }
     // 대기실 진입 시 시스템 화면을 진짜 90도 회전
