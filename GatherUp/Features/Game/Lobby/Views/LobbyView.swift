@@ -25,7 +25,15 @@ struct LobbyView: View {
     var body: some View {
         
         ZStack {
-            Color.LobbyBG.ignoresSafeArea()
+            
+            Image("LobbyBG")
+                    .resizable()
+                    .scaledToFill()
+                    .ignoresSafeArea()
+            Rectangle()
+                    .fill(Color("sand_06").opacity(0.2))
+                    .frame(width: 6)
+                    .frame(maxHeight: .infinity)
             
             //나중에 컴포넌트(LobbyTitle로 뺴기)
             VStack{
@@ -127,7 +135,7 @@ private extension LobbyView{
             //누를 시 음소거로 바뀌도록 수정해야함 "speaker.slash.fill"
             //speaker.wave.2.fill
         }
-        //.padding(.horizontal, 60)//48, 56 중에 고민 이 나으려나
+        .padding(.horizontal, 60)//48, 56 중에 고민 이 나으려나
         .padding(.top)
     }
     
@@ -184,7 +192,7 @@ private extension LobbyView{
             }
             
         }
-        //.padding(.horizontal, 60)
+        .padding(.horizontal, 60)
         //.padding(.vertical)
         //.frame(maxWidth: .infinity, maxHeight: .infinity)
         
