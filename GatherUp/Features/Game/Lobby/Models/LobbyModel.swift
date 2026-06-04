@@ -86,7 +86,8 @@ extension LobbyState {
         slots[emptySlot].player = player
     }
     mutating func addSpectator(_ spectator: LobbySpectator) {
-        spectators.append(spectator)
+        guard !spectators.contains(where: {$0.id == spectator.id}) else{return}
+            spectators.append(spectator)
     }
 }
 

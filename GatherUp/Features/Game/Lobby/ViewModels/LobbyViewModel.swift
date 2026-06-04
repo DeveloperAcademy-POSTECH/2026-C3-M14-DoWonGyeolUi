@@ -30,7 +30,7 @@ class LobbyViewModel: ObservableObject {
     // 타일 배열을 생성할 유저를 구분하기 위한 Bool값. triggerGameStart()시 지정됨.
     @Published var isHost = false
     
-    @Published var LobbyState: LobbyState = .initial
+    @Published var lobbyState: LobbyState = .initial
     
     
     // MARK: Private Dependencies
@@ -45,6 +45,8 @@ class LobbyViewModel: ObservableObject {
     // MARK: Session Observation
     
     init() {
+        // SharePlayManager가 감지한 내 기기의 세션 참가 상태를 구독
+        // 공유 상태는 아니지만, 값이 true가 되면 로비 화면으로 이동하기 위해 필요함.
         manager.$isSessionJoined
             .receive(on: DispatchQueue.main)
             .sink { [weak self] isJoined in
@@ -58,6 +60,7 @@ class LobbyViewModel: ObservableObject {
             }
             .store(in: &cancellables)
         
+        //게임 시작 상태 감지
         manager.$currentStatus
             .receive(on: DispatchQueue.main)
             .sink { [weak self] status in
@@ -67,8 +70,17 @@ class LobbyViewModel: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+        
+        //로비 상태 변화 감지
+        manager.$lobbyState
+            .receive(on: DispatchQueue.main)
+            .sink{ [weak self] state in
+                guard let self = self else {return}
+                self.lobbyState = state
+            }
+            .store(in: &cancellables)
+        
     }
-    
     
     // MARK: User Action
     
@@ -88,5 +100,29 @@ class LobbyViewModel: ObservableObject {
         )
         SharePlayManager.shared.send(packet)
     }
+    
+    func handleLobbyEntry () {
+        guard let session = manager.currentSession else{return}
+        let myID = session.localParticipant.id
+        
+        guard !lobbyState.slots.contains(where: {$0.player?.id == myID}) else{return}
+        guard !lobbyState.spectators.contains(where: {$0.id == myID}) else{return}
+        if lobbyState.isFull {
+            
+            let spectator = LobbySpectator(id: myID)
+            lobbyState.addSpectator(spectator)
+            
+            let packet = GatherUpState(
+                currentStatus: .lobby,
+                flippedTileID: nil,
+                redScore: 0,
+                blueScore: 0,
+                initialTiles: nil,
+                lobbyState: lobbyState
+            )
+            SharePlayManager.shared.send(packet)
+        }
+        else{}//닉네임 받기 함수
+    }
+    
 }
-

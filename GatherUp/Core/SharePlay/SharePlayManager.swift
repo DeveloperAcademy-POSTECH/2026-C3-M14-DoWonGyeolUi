@@ -99,11 +99,13 @@ class SharePlayManager: ObservableObject {
         receiveTask = Task {
             for await (message, _) in messenger.messages(of: GatherUpState.self){
                 self.initialTiles = message.initialTiles
-                self.lobbyState = message.lobbyState
                 self.currentStatus = message.currentStatus
                 self.flippedTileID = message.flippedTileID
                 self.redScore = message.redScore
                 self.blueScore = message.blueScore
+                if let lobbyState = message.lobbyState {
+                    self.lobbyState = lobbyState
+                }
             }
         }
     }
