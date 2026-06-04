@@ -25,6 +25,7 @@ struct GatherUpState: Codable {
     var redScore: Int               // 홍팀 실시간 점수 (로비 단계에서는 기존 프로토타입의 count 역할을 대행)
     var blueScore: Int              // 청팀 실시간 점수
     var initialTiles: [GameTile]?   // 인게임 진입 혹은 중간 진입자를 위한 전체 타일 레이아웃 맵 데이터 원본
+    var lobbyState: LobbyState?     // 로비 내부 상태. 슬롯 배열과 관전자 배열을 포함함
 }
 
 // SharePlay Activity 정의

@@ -30,6 +30,7 @@ class LobbyViewModel: ObservableObject {
     // 타일 배열을 생성할 유저를 구분하기 위한 Bool값. triggerGameStart()시 지정됨.
     @Published var isHost = false
     
+    @Published var LobbyState: LobbyState = .initial
     
     
     // MARK: Private Dependencies
