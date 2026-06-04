@@ -12,16 +12,7 @@ import SwiftUI
 //MARK: - LobbyView
 struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
-    
-    private let redPlayers = [
-        Player(name: "도원결의", team: .red, isConnected: true),
-        Player(name: "", team: .red, isConnected: false)
-    ]
-    private let bluePlayers = [
-        Player(name: "코뮤니케이쇼온", team: .blue, isConnected: true),
-        Player(name: "", team: .blue, isConnected: false)
-    ]
-    
+
     var body: some View {
         
         ZStack {
@@ -104,7 +95,7 @@ struct LobbyView: View {
                 isHost: lobbyVM.isHost
             )
         }
-    // 대기실 진입 시 시스템 화면을 진짜 90도 회전
+    // 대기실 진입 시 시스템 화면을 90도 회전
         .onAppear {
             UIDevice.current.setValue(UIInterfaceOrientation.landscapeRight.rawValue, forKey: "orientation")
             if #available(iOS 16.0, *) {
@@ -142,8 +133,9 @@ private extension LobbyView{
     var bottomBar: some View{
         HStack(spacing: 60) {
             //관전인원
+            //버튼 액션 -> 게임 시작으로 연결해 두었음. 수정 필요.
             HStack{
-                Button(action: { lobbyVM.triggerGameStart() }) {
+                Button(action: { lobbyVM.sendGameStart() }) {
                     HStack(spacing: 8) {
                         Image(systemName: "person.3.fill")
                         //play.circle, play.circle.fill, play.fill
@@ -160,9 +152,9 @@ private extension LobbyView{
                 }
             }
             Spacer()
-            
+            //버튼 액션 -> 게임 시작으로 연결해 두었음. 수정 필요.
             HStack(spacing: 10){
-                Button(action: { lobbyVM.triggerGameStart() }) {
+                Button(action: { lobbyVM.sendGameStart() }) {
                     HStack(spacing: 8) {
                         Image(systemName: "plus.circle.fill")
                         //play.circle, play.circle.fill, play.fill
@@ -176,7 +168,7 @@ private extension LobbyView{
                     .cornerRadius(16)
                 }
                 
-                Button(action: { lobbyVM.triggerGameStart() }) {
+                Button(action: { lobbyVM.sendGameStart() }) {
                     HStack(spacing: 8) {
                         Image(systemName: "play.fill")
                         //play.circle, play.circle.fill, play.fill
