@@ -258,9 +258,10 @@ class LobbyViewModel: ObservableObject {
 struct Player: Identifiable{
     let id = UUID()
     let name = String()
-    let team: Team
+    let team: Team?
+    var isReady: Bool = false
 }
-enum Team{
+enum Team: String, Codable, Equatable{
     case red
     case blue
 }

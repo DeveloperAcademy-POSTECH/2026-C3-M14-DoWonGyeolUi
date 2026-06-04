@@ -15,7 +15,6 @@ struct LobbyView: View {
     
     var body: some View {
         
-        
         ZStack {
             Color.LobbyBG.ignoresSafeArea()
             
@@ -34,45 +33,31 @@ struct LobbyView: View {
                     )
                 
                 Spacer(minLength: 8)
-                
-                
             }
-            
-                
-                
-                
-                Spacer()
-                //PlayerProfile
-                VStack(spacing: 8){
-                    ZStack{
-                        Circle()
-                            .fill(.pink) //avatarBG
-                            .frame(width: 115, height: 115)
-                        
-                        //캐릭터 이미지 삽입
-                    }
+            //PlayerProfile
+            VStack(spacing: 8){
+                ZStack{
+                    Circle()
+                        .fill(.pink) //avatarBG
+                        .frame(width: 115, height: 115)
                     
-                    Text("팀원 1")
-                        .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                        .foregroundColor(.red05)
+                    //캐릭터 이미지 삽입
                 }
                 
-                Spacer()
-                
-                
+                Text("팀원 1")
+                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                    .foregroundColor(.red05)
             }
-            
         }
-        //.ignoresSafeArea()
         .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
-        
+    
         .navigationDestination(isPresented: $lobbyVM.isGameStarted) {
             IntroView(
-                predefinedTiles: lobbyVM.sharedTiles
+                isHost: $lobbyVM.isHost
             )
         }
-        // 대기실 진입 시 시스템 화면을 진짜 90도 회전
+    // 대기실 진입 시 시스템 화면을 진짜 90도 회전
         .onAppear {
             UIDevice.current.setValue(UIInterfaceOrientation.landscapeRight.rawValue, forKey: "orientation")
             if #available(iOS 16.0, *) {
@@ -82,10 +67,9 @@ struct LobbyView: View {
                 }
             }
         }
-        
-        
     }
 }
+
 
 //MARK: - Lobby Sections
 
@@ -218,8 +202,8 @@ struct TeamCard: View {
     let players: [Player]
     let cardWidth: CGFloat
     let cardHeight: CGFloat
-    //let avatarSize: CGFloat
-    //let nameSize: CGFloat
+    let avatarSize: CGFloat
+    let nameSize: CGFloat
     
     var body: some View {
         VStack(spacing: cardHeight * 0.08){
@@ -245,6 +229,7 @@ struct TeamCard: View {
             )
             .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
         }
+        
     }
 }
 //MARK: - Colors
@@ -252,8 +237,12 @@ struct TeamCard: View {
 extension Color{
     static let LobbyBG = Color("sand_02")
     static let lobbyTitleBG = Color(hex: "E5D8A5")
+    
     static let redTeam = Color("red_02")
     static let redTeamBG = Color("red_01")
+    
+    static let blueTeam = Color("blue_02")
+    static let blueTeamBG = Color("blue_01")
 }
 //MARK: - Preview
 #Preview(traits: .landscapeRight) {
