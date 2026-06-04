@@ -30,12 +30,12 @@ class LobbyViewModel: ObservableObject {
     // 타일 배열을 생성할 유저를 구분하기 위한 Bool값. triggerGameStart()시 지정됨.
     @Published var isHost = false
     
+
     //로비 기본 상태
     @Published var lobbyState: LobbyState = .initial
     
     //닉네임 필드 표시 관리
     @Published var isNicknameInputPresented = false
-    
     
     // MARK: Private Dependencies
     
