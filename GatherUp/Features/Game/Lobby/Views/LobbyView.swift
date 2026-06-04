@@ -33,27 +33,13 @@ struct LobbyView: View {
                         )
                     )
                 
-                Spacer()
+                Spacer(minLength: 8)
+                
+                
             }
             
-            VStack {
-                //Card
                 
-                //var topBar some View{}
-                HStack{
-                    CircleIconButton(systemName: "chevron.left"){
-                        print("Back tapped") //메인화면으로 이동으로 수정해야함
-                    }
-                    Spacer()
-                    
-                    CircleIconButton(systemName: "speaker.wave.2.fill"){
-                        print("Mute tapped")
-                    }
-                    //누를 시 음소거로 바뀌도록 수정해야함 "speaker.slash.fill"
-                    //speaker.wave.2.fill
-                }
-                .padding(.horizontal, 60)//48, 56 중에 고민 이 나으려나
-                .padding(.top)
+                
                 
                 Spacer()
                 //PlayerProfile
@@ -73,66 +59,11 @@ struct LobbyView: View {
                 
                 Spacer()
                 
-                //bottomBar
-                HStack(spacing: 60) {
-                    //관전인원
-                    HStack{
-                        Button(action: { lobbyVM.triggerGameStart() }) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "person.3.fill")
-                                //play.circle, play.circle.fill, play.fill
-                                
-                                //이후 인원 수로 대체
-                                Text("+3")
-                            }
-                            //.font(.system(size: 22, weight: .bold))
-                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                            .foregroundColor(.brown) //커스텀 컬러 지정
-                            //.frame(width: 125, height: 48)
-                            //.background(Color.orange)
-                            //.cornerRadius(16)
-                        }
-                    }
-                    Spacer()
-                    
-                    HStack(spacing: 10){
-                        Button(action: { lobbyVM.triggerGameStart() }) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "plus.circle.fill")
-                                //play.circle, play.circle.fill, play.fill
-                                Text("초대하기")
-                            }
-                            //.font(.system(size: 22, weight: .bold))
-                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                            .foregroundColor(Color.orange08)
-                            .frame(width: 125, height: 48)
-                            .background(Color(hex: "F9D68F"))
-                            .cornerRadius(16)
-                        }
-                        
-                        Button(action: { lobbyVM.triggerGameStart() }) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "play.fill")
-                                //play.circle, play.circle.fill, play.fill
-                                Text("게임 시작")
-                            }
-                            //.font(.system(size: 22, weight: .bold))
-                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                            .foregroundColor(.white)
-                            .frame(width: 125, height: 48)
-                            .background(Color.orange05)
-                            .cornerRadius(16)
-                        }
-                    }
-                    
-                }
-                .padding(.horizontal, 60)
-                .padding(.vertical)
-                //.frame(maxWidth: .infinity, maxHeight: .infinity)
+                
             }
             
         }
-        .ignoresSafeArea()
+        //.ignoresSafeArea()
         .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
         
@@ -158,6 +89,84 @@ struct LobbyView: View {
 
 //MARK: - Lobby Sections
 
+private extension LobbyView{
+    var topBar: some View{
+        //var topBar some View{}
+        HStack{
+            CircleIconButton(systemName: "chevron.left"){
+                print("Back tapped") //메인화면으로 이동으로 수정해야함
+            }
+            Spacer()
+            
+            CircleIconButton(systemName: "speaker.wave.2.fill"){
+                print("Mute tapped")
+            }
+            //누를 시 음소거로 바뀌도록 수정해야함 "speaker.slash.fill"
+            //speaker.wave.2.fill
+        }
+        .padding(.horizontal, 60)//48, 56 중에 고민 이 나으려나
+        .padding(.top)
+    }
+    
+    var bottomBar: some View{
+        HStack(spacing: 60) {
+            //관전인원
+            HStack{
+                Button(action: { lobbyVM.triggerGameStart() }) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "person.3.fill")
+                        //play.circle, play.circle.fill, play.fill
+                        
+                        //이후 인원 수로 대체
+                        Text("+3")
+                    }
+                    //.font(.system(size: 22, weight: .bold))
+                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                    .foregroundColor(.brown) //커스텀 컬러 지정
+                    //.frame(width: 125, height: 48)
+                    //.background(Color.orange)
+                    //.cornerRadius(16)
+                }
+            }
+            Spacer()
+            
+            HStack(spacing: 10){
+                Button(action: { lobbyVM.triggerGameStart() }) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus.circle.fill")
+                        //play.circle, play.circle.fill, play.fill
+                        Text("초대하기")
+                    }
+                    //.font(.system(size: 22, weight: .bold))
+                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                    .foregroundColor(Color.orange08)
+                    .frame(width: 125, height: 48)
+                    .background(Color(hex: "F9D68F"))
+                    .cornerRadius(16)
+                }
+                
+                Button(action: { lobbyVM.triggerGameStart() }) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "play.fill")
+                        //play.circle, play.circle.fill, play.fill
+                        Text("게임 시작")
+                    }
+                    //.font(.system(size: 22, weight: .bold))
+                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                    .foregroundColor(.white)
+                    .frame(width: 125, height: 48)
+                    .background(Color.orange05)
+                    .cornerRadius(16)
+                }
+            }
+            
+        }
+        .padding(.horizontal, 60)
+        .padding(.vertical)
+        //.frame(maxWidth: .infinity, maxHeight: .infinity)
+        
+    }
+}
 //MARK: - Components
 
 struct CircleIconButton: View{
@@ -177,32 +186,6 @@ struct CircleIconButton: View{
     }
 }
 
-
-//struct TeamCard: View {
-//    let teamName: String
-//    let teamColor: Color
-//    let avatarColor: Color
-//    let players: [Player]
-//    let cardWidth: CGFloat
-//    let cardHeight: CGFloat
-//
-//    var body: some View {
-//
-//        VStack{
-//            Text("Team Card")
-//            HStack{
-//                ForEach(players){ player in
-//                    PlayerAvatar(
-//                        name: player.name,
-//                        teamColor: teamColor,
-//                        avatarColor
-//                    )
-//                }
-//            }
-//        }
-//
-//    }
-//}
 
 struct PlayerAvatar: View{
     let name: String
@@ -228,13 +211,49 @@ struct PlayerAvatar: View{
     }
 }
 
-
+struct TeamCard: View {
+    let teamName: String
+    let teamColor: Color
+    let avatarBG: Color
+    let players: [Player]
+    let cardWidth: CGFloat
+    let cardHeight: CGFloat
+    //let avatarSize: CGFloat
+    //let nameSize: CGFloat
+    
+    var body: some View {
+        VStack(spacing: cardHeight * 0.08){
+            Text(teamName)
+                .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                .foregroundStyle(teamColor)
+            HStack(spacing: cardWidth*0.08){
+                ForEach(players){ player in
+                    PlayerAvatar(
+                        name: player.name,
+                        teamColor: teamColor,
+                        avatarBG: avatarBG,
+                        avatarSize: avatarSize,
+                        nameSize: nameSize
+                    )
+                }
+            }
+            .frame(width: cardWidth, height: cardHeight)
+            .background(Color.redTeam.opacity(0.92))
+            //.background(Color.white.opacity(0.92))
+            .clipShape(
+                RoundedRectangle(cornerRadius: 34, style: .continuous)
+            )
+            .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
+        }
+    }
+}
 //MARK: - Colors
 
 extension Color{
     static let LobbyBG = Color("sand_02")
     static let lobbyTitleBG = Color(hex: "E5D8A5")
-    static let redTeam = Color("red_01")
+    static let redTeam = Color("red_02")
+    static let redTeamBG = Color("red_01")
 }
 //MARK: - Preview
 #Preview(traits: .landscapeRight) {
