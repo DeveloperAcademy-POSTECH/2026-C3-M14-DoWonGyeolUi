@@ -24,10 +24,10 @@ struct OnboardingPageData: Identifiable {
     let descriptionBottom: String
 }
 
-// 📍 실제 온보딩 페이지 리스트 데이터 배열
+// 실제 온보딩 페이지 리스트 데이터 배열
 struct OnboardingData {
     static let pages: [OnboardingPageData] = [
-        // ➡️ [1페이지 데이터]
+        // [1페이지 데이터]
         OnboardingPageData(
             title: "SharePlay\n시작하기",
             contentType: .sharePlayIcon,
@@ -36,7 +36,7 @@ struct OnboardingData {
             descriptionBottom: " 버튼을 눌러주세요."
         ),
         
-        // ➡️ [2페이지 데이터]
+        // [2페이지 데이터]
         OnboardingPageData(
             title: "함께할 친구\n초대하기",
             contentType: .centerImage(named: "onboarding_friend", handOffset: CGSize(width: 69, height: 105)),
@@ -45,7 +45,7 @@ struct OnboardingData {
             descriptionBottom: " 버튼을 눌러주세요."
         ),
         
-        // ➡️ [3페이지 데이터]
+        // [3페이지 데이터]
         OnboardingPageData(
             title: "게임 접속하기",
             contentType: .onlyText,
