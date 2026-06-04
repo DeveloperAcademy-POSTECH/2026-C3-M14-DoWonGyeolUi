@@ -170,9 +170,6 @@ class LobbyViewModel: ObservableObject {
     // MARK: Published Properties (State & Routing)
    
     
-    // SharePlay GroupSession을 통해 참여자 간 실시간 동기화되는 게임 상태 값
-    @Published var count = 0
-    
     // 메인 -> 로비 화면 전환을 제어하는 라우팅 상태
     @Published var isSessionActive = false
     
