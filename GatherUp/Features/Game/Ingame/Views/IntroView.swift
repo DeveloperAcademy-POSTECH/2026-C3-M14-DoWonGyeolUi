@@ -2,10 +2,10 @@ import SwiftUI
 
 struct IntroView: View {
     
-    let predefinedTiles: [GameTile]
-    
     @StateObject private var viewModel = IntroViewModel()
     @State private var hasStarted = false
+    //누가 시작했는지 (타일 배열 생성 기준) 판단
+    let isHost: Bool
     
     var body: some View {
         GeometryReader { geo in
@@ -19,7 +19,7 @@ struct IntroView: View {
                     )
                     
                     ZStack {
-                        ForEach(Array(viewModel.generatedTiles.prefix(viewModel.visibleTileCount))) { tile in
+                        ForEach(Array(viewModel.gameTiles.prefix(viewModel.visibleTileCount))) { tile in
                             RoundedRectangle(cornerRadius: 16)
                                 .fill(Color(hex: "C7C7C7"))
                                 .frame(width: 80, height: 80)
@@ -81,15 +81,14 @@ struct IntroView: View {
                             .transition(.scale(scale: 0.5).combined(with: .opacity))
                         
                     case .finished:
-                        GameView(
-                            predefinedTiles: viewModel.generatedTiles,
-                            // 하위 뷰에서 전달된 신규 원본 타일 데이터 수신 및 적용
-                            onRestartToIntro: { sharedNewTiles in
-                                // 수신된 신규 타일 배열 데이터 갱신
-                                viewModel.generatedTiles = sharedNewTiles
-                                // 카운트다운 재시작 호출
-                                viewModel.restartCountdown()
-                            }
+                        GameView(gameTiles: viewModel.gameTiles,
+                                 // 하위 뷰에서 전달된 신규 원본 타일 데이터 수신 및 적용
+                                 onRestartToIntro: { restartTiles in
+                            // 수신된 신규 타일 배열 데이터 갱신
+                            viewModel.gameTiles = restartTiles
+                            // 카운트다운 재시작 호출
+                            viewModel.restartCountdown()
+                        }
                         )
                         .transition(.opacity)
                         .zIndex(100)
@@ -101,11 +100,11 @@ struct IntroView: View {
                 
                 hasStarted = true
                 
-                if predefinedTiles.isEmpty {
+                if isHost {
                     // 가상 보드판 로직 적용에 따른 사이즈 파라미터 생략
-                    viewModel.generateTiles()
+                    viewModel.generateTiles(isHost: true)
                 } else {
-                    viewModel.generatedTiles = predefinedTiles
+                    //sharePlayManager 리팩토링 후 그쪽에서 타일 배열 상태를 받아와야 함.
                 }
                 
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
@@ -115,8 +114,8 @@ struct IntroView: View {
         }
         .navigationBarBackButtonHidden(true)
     }
-}
+} 
 
 #Preview(traits: .landscapeLeft) {
-    IntroView(predefinedTiles: [])
+    IntroView(isHost: true)
 }

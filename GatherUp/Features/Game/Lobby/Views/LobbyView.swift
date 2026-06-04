@@ -11,6 +11,7 @@ import SwiftUI
 
 struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
+    @StateObject private var viewModel = IntroViewModel()
     
     var body: some View {
         ZStack {
@@ -27,7 +28,7 @@ struct LobbyView: View {
                 }
                 
                 VStack(spacing: 20) {
-                    Button(action: { lobbyVM.triggerGameStart() }) {
+                    Button(action: { lobbyVM.sendGameStart() }) {
                         HStack(spacing: 12) {
                             Image(systemName: "play.fill")
                             Text("게임 시작")
@@ -48,7 +49,7 @@ struct LobbyView: View {
         
         .navigationDestination(isPresented: $lobbyVM.isGameStarted) {
             IntroView(
-                predefinedTiles: lobbyVM.sharedTiles
+                isHost: lobbyVM.isHost
             )
         }
         // 대기실 진입 시 시스템 화면을 진짜 90도 회전

@@ -44,3 +44,67 @@ struct GameTile: Identifiable, Codable, Equatable {
         self.rotationAngle = rotationAngle
     }
 }
+
+//타일 생성 전역 함수
+func makeInitialTiles() -> [GameTile] {
+    var InitialTiles: [GameTile] = []
+    let colors: [TileColor] = Array(repeating: .red, count: 8) + Array(repeating: .blue, count: 8)
+    let shuffled = colors.shuffled()
+    let boardSize = CGSize(width: 800, height: 400)
+    
+    let tileSize: CGFloat = 80
+    let minDistance: CGFloat = 100
+    
+    let minX: CGFloat = tileSize / 2 + 20
+    let maxX: CGFloat = boardSize.width - (tileSize / 2) - 20
+    let minY: CGFloat = tileSize / 2 + 70
+    let maxY: CGFloat = boardSize.height - (tileSize / 2) - 20
+    
+    let center = CGPoint(x: boardSize.width / 2, y: boardSize.height / 2)
+    
+    for (index, color) in shuffled.enumerated() {
+        if index == 0 {
+            let randomRotation = Double.random(in: -45...45)
+            InitialTiles.append(GameTile(color: color, boardX: center.x, boardY: center.y, rotationAngle: randomRotation))
+            continue
+        }
+        
+        var isPlaced = false
+        var currentRadius: CGFloat = minDistance
+        var globalAttemptCount = 0
+        
+        while !isPlaced && globalAttemptCount < 5000 {
+            var foundSpot = false
+            for _ in 0..<50 {
+                globalAttemptCount += 1
+                let angle = Double.random(in: 0...(2 * .pi))
+                let radius = CGFloat.random(in: minDistance...currentRadius)
+                
+                var randomX = center.x + radius * cos(angle)
+                var randomY = center.y + radius * sin(angle)
+                
+                randomX = max(minX, min(randomX, maxX))
+                randomY = max(minY, min(randomY, maxY))
+                
+                var isOverlapping = false
+                for existingTile in InitialTiles {
+                    let dx = randomX - existingTile.boardX
+                    let dy = randomY - existingTile.boardY
+                    if sqrt(dx*dx + dy*dy) < minDistance {
+                        isOverlapping = true
+                        break
+                    }
+                }
+                
+                if !isOverlapping {
+                    InitialTiles.append(GameTile(color: color, boardX: randomX, boardY: randomY, rotationAngle: Double.random(in: -45...45)))
+                    isPlaced = true
+                    foundSpot = true
+                    break
+                }
+            }
+            if !foundSpot { currentRadius += 10 }
+        }
+    }
+    return InitialTiles
+}
