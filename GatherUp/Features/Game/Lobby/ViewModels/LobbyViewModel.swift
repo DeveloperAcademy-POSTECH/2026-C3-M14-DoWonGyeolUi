@@ -260,9 +260,10 @@ class LobbyViewModel: ObservableObject {
 //이부분은 아직 걸들면 안되려나..?
 struct Player: Identifiable{
     let id = UUID()
-    let name = String()
+    let name: String
     let team: Team?
-    var isReady: Bool = false
+    //var isReady: Bool = false
+    var isConnected: Bool = false
 }
 enum Team: String, Codable, Equatable{
     case red

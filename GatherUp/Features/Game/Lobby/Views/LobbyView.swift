@@ -13,6 +13,15 @@ import SwiftUI
 struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
     
+    private let redPlayers = [
+        Player(name: "팀원 1", team: .red, isConnected: true),
+        Player(name: "팀원 2", team: .red, isConnected: false)
+    ]
+    private let bluePlayers = [
+        Player(name: "팀원 1", team: .blue, isConnected: true),
+        Player(name: "팀원 2", team: .blue, isConnected: false)
+    ]
+    
     var body: some View {
         
         ZStack {
@@ -34,19 +43,49 @@ struct LobbyView: View {
                 
                 Spacer(minLength: 8)
             }
-            //PlayerProfile
+            
+            
             VStack(spacing: 8){
-                ZStack{
-                    Circle()
-                        .fill(.pink) //avatarBG
-                        .frame(width: 115, height: 115)
-                    
-                    //캐릭터 이미지 삽입
-                }
                 
-                Text("팀원 1")
-                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                    .foregroundColor(.red05)
+                topBar
+                Spacer()
+                bottomBar
+            }
+            
+            //팀카드
+            HStack(spacing: 0){
+                TeamCard(
+                    teamName: "홍팀",
+                    teamColor: Color("red_05"),
+                    teamBG: Color("red_01"),
+                    avatarBG: Color("red_03"),
+                    players: redPlayers,
+                    cardWidth: 340,
+                    cardHeight: 236,
+                    avatarSize: 115,
+                    nameSize: 16,
+                    nicknameColor: Color("red_05")
+                )
+                
+                
+                Text("VS")
+                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 40))
+                    .foregroundColor(Color("sand_08"))
+                    .kerning(-2.0)
+                //자간 줄여야함
+                
+                TeamCard(
+                    teamName: "청팀",
+                    teamColor: Color("blue_05"),
+                    teamBG: Color("blue_01"),
+                    avatarBG: Color("blue_03"),
+                    players: bluePlayers,
+                    cardWidth: 340,
+                    cardHeight: 236,
+                    avatarSize: 115,
+                    nameSize: 16,
+                    nicknameColor: Color("blue_05")
+                )
             }
         }
         .navigationBarBackButtonHidden(true)
@@ -88,7 +127,7 @@ private extension LobbyView{
             //누를 시 음소거로 바뀌도록 수정해야함 "speaker.slash.fill"
             //speaker.wave.2.fill
         }
-        .padding(.horizontal, 60)//48, 56 중에 고민 이 나으려나
+        //.padding(.horizontal, 60)//48, 56 중에 고민 이 나으려나
         .padding(.top)
     }
     
@@ -145,8 +184,8 @@ private extension LobbyView{
             }
             
         }
-        .padding(.horizontal, 60)
-        .padding(.vertical)
+        //.padding(.horizontal, 60)
+        //.padding(.vertical)
         //.frame(maxWidth: .infinity, maxHeight: .infinity)
         
     }
@@ -174,12 +213,15 @@ struct CircleIconButton: View{
 struct PlayerAvatar: View{
     let name: String
     let teamColor: Color
+    let teamBG: Color
     let avatarBG: Color
     let avatarSize: CGFloat
     let nameSize: CGFloat
+    let nicknameColor: Color
+    let isConnected: Bool
     
     var body: some View{
-        VStack(spacing: 8){
+        VStack(spacing: 10){
             ZStack{
                 Circle()
                     .fill(avatarBG)
@@ -189,8 +231,9 @@ struct PlayerAvatar: View{
             }
             
             Text(name)
-                .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                .foregroundColor(.red05)
+                .font(.custom("TmoneyRoundWind-ExtraBold", size: 12))
+                .foregroundColor(nicknameColor)
+                .opacity(isConnected ? 1.0 : 0.35)
         }
     }
 }
@@ -198,37 +241,47 @@ struct PlayerAvatar: View{
 struct TeamCard: View {
     let teamName: String
     let teamColor: Color
+    let teamBG: Color
     let avatarBG: Color
     let players: [Player]
     let cardWidth: CGFloat
     let cardHeight: CGFloat
     let avatarSize: CGFloat
     let nameSize: CGFloat
+    let nicknameColor: Color
     
     var body: some View {
-        VStack(spacing: cardHeight * 0.08){
+        VStack(spacing: cardHeight * 0.06){
             Text(teamName)
                 .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
                 .foregroundStyle(teamColor)
-            HStack(spacing: cardWidth*0.08){
+                .frame(width: 84, height: 36)
+                .background(.white)
+                .clipShape(
+                    RoundedRectangle(cornerRadius: 34, style: .continuous)
+                )
+            
+            HStack(spacing: cardWidth * 0.08){
                 ForEach(players){ player in
                     PlayerAvatar(
                         name: player.name,
                         teamColor: teamColor,
+                        teamBG: teamBG,
                         avatarBG: avatarBG,
                         avatarSize: avatarSize,
-                        nameSize: nameSize
+                        nameSize: nameSize,
+                        nicknameColor: nicknameColor,
+                        isConnected: player.isConnected
                     )
                 }
             }
-            .frame(width: cardWidth, height: cardHeight)
-            .background(Color.redTeam.opacity(0.92))
-            //.background(Color.white.opacity(0.92))
-            .clipShape(
-                RoundedRectangle(cornerRadius: 34, style: .continuous)
-            )
-            .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
         }
+        .frame(width: cardWidth, height: cardHeight)
+        .background(teamBG.opacity(0.80))
+        .clipShape(
+            RoundedRectangle(cornerRadius: 34, style: .continuous)
+        )
+        .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
         
     }
 }
@@ -243,6 +296,10 @@ extension Color{
     
     static let blueTeam = Color("blue_02")
     static let blueTeamBG = Color("blue_01")
+    
+    //static let teamBG = Color()
+    
+    
 }
 //MARK: - Preview
 #Preview(traits: .landscapeRight) {
