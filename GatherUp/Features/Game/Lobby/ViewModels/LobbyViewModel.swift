@@ -263,7 +263,7 @@ struct Player: Identifiable{
     let name: String
     let team: Team?
     //var isReady: Bool = false
-    var isConnected: Bool = false
+    var isConnected: Bool = true
 }
 enum Team: String, Codable, Equatable{
     case red

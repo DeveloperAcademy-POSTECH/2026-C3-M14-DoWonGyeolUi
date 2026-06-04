@@ -14,12 +14,12 @@ struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
     
     private let redPlayers = [
-        Player(name: "팀원 1", team: .red, isConnected: true),
-        Player(name: "팀원 2", team: .red, isConnected: false)
+        Player(name: "도원결의", team: .red, isConnected: true),
+        Player(name: "", team: .red, isConnected: false)
     ]
     private let bluePlayers = [
-        Player(name: "팀원 1", team: .blue, isConnected: true),
-        Player(name: "팀원 2", team: .blue, isConnected: false)
+        Player(name: "코뮤니케이쇼온", team: .blue, isConnected: true),
+        Player(name: "", team: .blue, isConnected: false)
     ]
     
     var body: some View {
@@ -209,7 +209,7 @@ struct CircleIconButton: View{
     }
 }
 
-
+//Player로 줄일까 싶기도 함
 struct PlayerAvatar: View{
     let name: String
     let teamColor: Color
@@ -230,11 +230,11 @@ struct PlayerAvatar: View{
                 //캐릭터 이미지 삽입
             }
             
-            Text(name)
+            Text(isConnected ? name : "대기중")
                 .font(.custom("TmoneyRoundWind-ExtraBold", size: 12))
                 .foregroundColor(nicknameColor)
-                .opacity(isConnected ? 1.0 : 0.35)
         }
+        .opacity(isConnected ? 1.0 : 0.35)
     }
 }
 
