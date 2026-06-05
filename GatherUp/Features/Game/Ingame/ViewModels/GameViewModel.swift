@@ -100,7 +100,15 @@ class GameViewModel: ObservableObject {
     
     // 타일 반전 이벤트 패킷 전송
     private func sendFlipEvent(_ id: UUID) {
-        let packet = GatherUpState(currentStatus: .playing, flippedTileID: id, redScore: 0, blueScore: 0, initialTiles: nil)
+        
+        let packet = GatherUpState(
+            currentStatus: .playing,
+            flippedTileID: id,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil,
+            lobbyState: nil
+        )
         
         SharePlayManager.shared.send(packet)
     }
@@ -130,7 +138,8 @@ class GameViewModel: ObservableObject {
             flippedTileID: nil,
             redScore: 0,
             blueScore: 0,
-            initialTiles: restartTiles
+            initialTiles: restartTiles,
+            lobbyState: nil
         )
         SharePlayManager.shared.send(packet)
         
@@ -138,5 +147,18 @@ class GameViewModel: ObservableObject {
             self.restartTiles = restartTiles
         }
     }
+    func sendExitToLobbyMessage() {
+        
+        let packet = GatherUpState(
+            currentStatus: .lobby,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil,
+            lobbyState: SharePlayManager.shared.lobbyState
+        )
+        SharePlayManager.shared.send(packet)
+    }
+   
 }
 

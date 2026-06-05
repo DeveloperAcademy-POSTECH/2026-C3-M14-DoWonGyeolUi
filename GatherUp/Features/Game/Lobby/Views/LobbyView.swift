@@ -12,19 +12,19 @@ import SwiftUI
 //MARK: - LobbyView
 struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
-
+    
     var body: some View {
         
         ZStack {
             
             Image("LobbyBG")
-                    .resizable()
-                    .scaledToFill()
-                    .ignoresSafeArea()
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
             Rectangle()
-                    .fill(Color("sand_06").opacity(0.2))
-                    .frame(width: 6)
-                    .frame(maxHeight: .infinity)
+                .fill(Color("sand_06").opacity(0.2))
+                .frame(width: 6)
+                .frame(maxHeight: .infinity)
             
             //나중에 컴포넌트(LobbyTitle로 뺴기)
             VStack{
@@ -51,7 +51,7 @@ struct LobbyView: View {
                 bottomBar
             }
             
-            //팀카드
+            //팀 영역
             HStack(spacing: 0){
                 LobbyTeamArea(
                     teamName: "홍팀",
@@ -89,13 +89,22 @@ struct LobbyView: View {
         }
         .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
-    
         .navigationDestination(isPresented: $lobbyVM.isGameStarted) {
             IntroView(
-                isHost: lobbyVM.isHost
+                isHost: lobbyVM.isHost,
+                onExitToLobby: {
+                    lobbyVM.isGameStarted = false
+                    lobbyVM.lobbyState = SharePlayManager.shared.lobbyState
+                    
+                },
+                onExitToMain: {
+                    lobbyVM.isGameStarted = false
+                    lobbyVM.isSessionActive = false
+                    lobbyVM.lobbyState = .initial
+                }
             )
         }
-    // 대기실 진입 시 시스템 화면을 90도 회전
+        // 대기실 진입 시 시스템 화면을 90도 회전
         .onAppear {
             UIDevice.current.setValue(UIInterfaceOrientation.landscapeRight.rawValue, forKey: "orientation")
             if #available(iOS 16.0, *) {
@@ -140,8 +149,7 @@ private extension LobbyView{
                         Image(systemName: "person.3.fill")
                         //play.circle, play.circle.fill, play.fill
                         
-                        //이후 인원 수로 대체
-                        Text("+3")
+                        Text("+\(lobbyVM.lobbyState.spectators.count)")
                     }
                     //.font(.system(size: 22, weight: .bold))
                     .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
@@ -152,9 +160,9 @@ private extension LobbyView{
                 }
             }
             Spacer()
-            //버튼 액션 -> 게임 시작으로 연결해 두었음. 수정 필요.
+            //초대하기 버튼 액션 -> 게임 시작으로 연결해 두었음. 수정 필요.
             HStack(spacing: 10){
-                Button(action: { lobbyVM.sendGameStart() }) {
+                Button(action: {print("Invite is handled from FaceTime UI")}) {
                     HStack(spacing: 8) {
                         Image(systemName: "plus.circle.fill")
                         //play.circle, play.circle.fill, play.fill
