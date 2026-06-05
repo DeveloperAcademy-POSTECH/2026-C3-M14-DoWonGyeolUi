@@ -3,7 +3,7 @@ internal import Combine
 import CoreGraphics
 import GroupActivities
 
-// 게임 전반 상태 및 비즈니스 로직 관리 뷰 모델
+// 게임 상태 및 비즈니스 로직 관리 뷰 모델
 class GameViewModel: ObservableObject {
     
     @Published var tiles: [GameTile] = []
@@ -13,15 +13,18 @@ class GameViewModel: ObservableObject {
     private var cancellable = Set<AnyCancellable>()
     @Published var isGameOver: Bool = false
     
-    // 공유된 재시작 타일 데이터 수신 상태 변수
+    // 재시작 타일 데이터 수신 상태
     @Published var restartTiles: [GameTile]? = nil
     
     var finalRedScore: Int { tiles.filter { $0.color == .red }.count }
     var finalBlueScore: Int { tiles.filter { $0.color == .blue }.count }
     let boardSize = CGSize(width: 800, height: 400)
     
+    // 다중 터치 방지용 기준 시간
+    private var lastTapTime: Date = .distantPast
+    
     init() {
-        //타일 뒤집힘 이벤트 발생 시 원격으로 동기화하는 구독 생성.
+        // 타일 상태 원격 동기화 구독
         SharePlayManager.shared.$flippedTileID
             .receive(on: DispatchQueue.main)
             .sink { [weak self] id in
@@ -30,13 +33,16 @@ class GameViewModel: ObservableObject {
             }
             .store(in: &cancellable)
         
-        //현재 상태 변화가 있을 시 새 게임을 준비하도록 하는 구독 생성.
+        // 상태 변화 감지 및 게임 초기화 구독
         SharePlayManager.shared.$currentStatus
             .receive(on: DispatchQueue.main)
             .sink { [weak self] status in
                 guard let self else { return }
                 guard status == .intro else { return }
+                
+                // 초기 동기화 오류 방지용 게임 오버 상태 검증
                 guard self.isGameOver else { return }
+                
                 guard let tiles = SharePlayManager.shared.initialTiles else { return }
                 
                 self.restartTiles = tiles
@@ -46,12 +52,12 @@ class GameViewModel: ObservableObject {
             .store(in: &cancellable)
     }
     
-    // 메모리 해제 및 백그라운드 작업 취소 처리
+    // 메모리 해제 및 타이머 작업 취소
     deinit {
         timerSubscription?.cancel()
     }
     
-    // 원격 타일 뒤집기 적용
+    // 원격 타일 반전 상태 적용
     private func applyRemoteFlip(_ id: UUID) {
         if let index = tiles.firstIndex(where: { $0.id == id }) {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
@@ -60,7 +66,7 @@ class GameViewModel: ObservableObject {
         }
     }
     
-    // 게임 데이터 세팅 및 시작
+    // 게임 데이터 설정 및 시작
     func startGame(gameTiles: [GameTile]? = nil) {
         if let tiles = gameTiles, !tiles.isEmpty {
             self.tiles = tiles
@@ -70,7 +76,7 @@ class GameViewModel: ObservableObject {
         startTimer()
     }
     
-    // 타이머 구동
+    // 게임 타이머 구동
     private func startTimer() {
         timeRemaining = totalTime
         isGameOver = false
@@ -92,23 +98,38 @@ class GameViewModel: ObservableObject {
             }
     }
     
-    // 타일 뒤집기 이벤트 송신
+    // 타일 반전 이벤트 패킷 전송
     private func sendFlipEvent(_ id: UUID) {
-        let packet = GatherUpState(currentStatus: .playing, flippedTileID: id, redScore: 0, blueScore: 0, initialTiles: nil)
+        
+        let packet = GatherUpState(
+            currentStatus: .playing,
+            flippedTileID: id,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil,
+            lobbyState: nil
+        )
         
         SharePlayManager.shared.send(packet)
     }
     
-    // 로컬 타일 터치 처리 및 이벤트 송신 호출
+    // 로컬 터치 이벤트 처리 및 공유
     func flipTile(id: UUID) {
+        let now = Date()
+        
+        // 다중 터치 방지 간격 검증 (0.05초)
+        guard now.timeIntervalSince(lastTapTime) > 0.05 else { return }
+        lastTapTime = now
+        
         guard timeRemaining > 0 else { return }
+        
         if let index = tiles.firstIndex(where: { $0.id == id }) {
             tiles[index].color = tiles[index].color.toggled
         }
         sendFlipEvent(id)
     }
     
-    // 재시작 패킷 전송 및 로컬 화면 전환 트리거
+    // 재시작 패킷 전송 및 화면 상태 업데이트
     func sendRestartMessage() {
         let restartTiles = makeInitialTiles()
         
@@ -117,7 +138,8 @@ class GameViewModel: ObservableObject {
             flippedTileID: nil,
             redScore: 0,
             blueScore: 0,
-            initialTiles: restartTiles
+            initialTiles: restartTiles,
+            lobbyState: nil
         )
         SharePlayManager.shared.send(packet)
         
@@ -125,5 +147,18 @@ class GameViewModel: ObservableObject {
             self.restartTiles = restartTiles
         }
     }
+    func sendExitToLobbyMessage() {
+        
+        let packet = GatherUpState(
+            currentStatus: .lobby,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil,
+            lobbyState: SharePlayManager.shared.lobbyState
+        )
+        SharePlayManager.shared.send(packet)
+    }
+   
 }
 
