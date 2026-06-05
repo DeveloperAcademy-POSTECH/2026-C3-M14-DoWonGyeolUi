@@ -7,6 +7,9 @@ struct IntroView: View {
     
     //누가 시작했는지 (타일 배열 생성 기준) 판단
     let isHost: Bool
+    
+    
+    var onExitToLobby: () -> Void
     //세션 종료를 관리하는 파일까지 콜백하기 위해 필요함.
     var onExitToMain: () -> Void
     
@@ -84,7 +87,10 @@ struct IntroView: View {
                             .transition(.scale(scale: 0.5).combined(with: .opacity))
                         
                     case .finished:
-                        GameView( onExitToMain: {
+                        GameView( onExitToLobby: {
+                            onExitToLobby()
+                        },
+                                  onExitToMain: {
                             onExitToMain()
                         },
                                   gameTiles: viewModel.gameTiles,
@@ -123,5 +129,5 @@ struct IntroView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    IntroView(isHost: true, onExitToMain: {})
+    IntroView(isHost: true, onExitToLobby: {}, onExitToMain: {})
 }

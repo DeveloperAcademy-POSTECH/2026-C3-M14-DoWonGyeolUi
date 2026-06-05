@@ -92,6 +92,11 @@ struct LobbyView: View {
         .navigationDestination(isPresented: $lobbyVM.isGameStarted) {
             IntroView(
                 isHost: lobbyVM.isHost,
+                onExitToLobby: {
+                    lobbyVM.isGameStarted = false
+                    lobbyVM.lobbyState = SharePlayManager.shared.lobbyState
+                    
+                },
                 onExitToMain: {
                     lobbyVM.isGameStarted = false
                     lobbyVM.isSessionActive = false

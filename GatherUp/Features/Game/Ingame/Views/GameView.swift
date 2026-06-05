@@ -83,8 +83,8 @@ struct GameView: View {
     @State private var isBlinking = false
     @State private var showScoreView = false
     
+    var onExitToLobby: () -> Void
     var onExitToMain: () -> Void
-    
     var gameTiles: [GameTile] = []
     var onRestartToIntro: ([GameTile]) -> Void = { _ in }
     
@@ -271,6 +271,7 @@ struct GameView: View {
                 onExitToLobby: {
                     withAnimation(.easeInOut(duration: 0.5)) {
                         showScoreView = false
+                        onExitToLobby()
                     }
                     viewModel.sendExitToLobbyMessage()
                 },
@@ -291,5 +292,5 @@ struct GameView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    GameView(onExitToMain: {})
+    GameView(onExitToLobby: {}, onExitToMain: {})
 }
