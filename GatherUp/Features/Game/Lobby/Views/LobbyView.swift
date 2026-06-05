@@ -53,7 +53,7 @@ struct LobbyView: View {
             
             //팀카드
             HStack(spacing: 0){
-                TeamCard(
+                LobbyTeamArea(
                     teamName: "홍팀",
                     teamColor: Color("red_05"),
                     teamBG: Color("red_01"),
@@ -73,7 +73,7 @@ struct LobbyView: View {
                     .kerning(-2.0)
                 //자간 줄여야함
                 
-                TeamCard(
+                LobbyTeamArea(
                     teamName: "청팀",
                     teamColor: Color("blue_05"),
                     teamBG: Color("blue_01"),
@@ -209,8 +209,7 @@ struct CircleIconButton: View{
     }
 }
 
-//Player로 줄일까 싶기도 함
-struct PlayerAvatar: View{
+struct SlotView: View{
     let name: String
     let teamColor: Color
     let teamBG: Color
@@ -238,7 +237,7 @@ struct PlayerAvatar: View{
     }
 }
 
-struct TeamCard: View {
+struct LobbyTeamArea: View {
     let teamName: String
     let teamColor: Color
     let teamBG: Color
@@ -263,7 +262,7 @@ struct TeamCard: View {
             
             HStack(spacing: cardWidth * 0.08){
                 ForEach(slots){ slot in
-                    PlayerAvatar(
+                    SlotView(
                         name: slot.player?.nickname ?? "대기중",
                         teamColor: teamColor,
                         teamBG: teamBG,
