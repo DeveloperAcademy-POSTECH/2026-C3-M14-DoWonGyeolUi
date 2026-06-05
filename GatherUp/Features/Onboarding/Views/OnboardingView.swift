@@ -186,6 +186,7 @@ struct OnboardingCardRow: View {
                 
                 Spacer(minLength: 10)
                 
+                
                 // 4. 설명 하단 문구
                 VStack(spacing: 4) {
                     HStack(spacing: 0) {
