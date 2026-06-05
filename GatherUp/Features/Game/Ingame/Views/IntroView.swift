@@ -4,8 +4,11 @@ struct IntroView: View {
     
     @StateObject private var viewModel = IntroViewModel()
     @State private var hasStarted = false
+    
     //누가 시작했는지 (타일 배열 생성 기준) 판단
     let isHost: Bool
+    //세션 종료를 관리하는 파일까지 콜백하기 위해 필요함.
+    var onExitToMain: () -> Void
     
     var body: some View {
         GeometryReader { geo in
@@ -81,9 +84,12 @@ struct IntroView: View {
                             .transition(.scale(scale: 0.5).combined(with: .opacity))
                         
                     case .finished:
-                        GameView(gameTiles: viewModel.gameTiles,
-                                 // 하위 뷰에서 전달된 신규 원본 타일 데이터 수신 및 적용
-                                 onRestartToIntro: { restartTiles in
+                        GameView( onExitToMain: {
+                            onExitToMain()
+                        },
+                                  gameTiles: viewModel.gameTiles,
+                                  // 하위 뷰에서 전달된 신규 원본 타일 데이터 수신 및 적용
+                                  onRestartToIntro: { restartTiles in
                             // 수신된 신규 타일 배열 데이터 갱신
                             viewModel.gameTiles = restartTiles
                             // 카운트다운 재시작 호출
@@ -114,8 +120,8 @@ struct IntroView: View {
         }
         .navigationBarBackButtonHidden(true)
     }
-} 
+}
 
 #Preview(traits: .landscapeLeft) {
-    IntroView(isHost: true)
+    IntroView(isHost: true, onExitToMain: {})
 }

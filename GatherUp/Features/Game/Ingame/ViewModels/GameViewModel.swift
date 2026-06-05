@@ -159,5 +159,6 @@ class GameViewModel: ObservableObject {
         )
         SharePlayManager.shared.send(packet)
     }
+   
 }
 

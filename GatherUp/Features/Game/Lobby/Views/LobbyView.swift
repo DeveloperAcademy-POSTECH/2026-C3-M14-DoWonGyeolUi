@@ -18,13 +18,13 @@ struct LobbyView: View {
         ZStack {
             
             Image("LobbyBG")
-                    .resizable()
-                    .scaledToFill()
-                    .ignoresSafeArea()
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
             Rectangle()
-                    .fill(Color("sand_06").opacity(0.2))
-                    .frame(width: 6)
-                    .frame(maxHeight: .infinity)
+                .fill(Color("sand_06").opacity(0.2))
+                .frame(width: 6)
+                .frame(maxHeight: .infinity)
             
             //나중에 컴포넌트(LobbyTitle로 뺴기)
             VStack{
@@ -91,10 +91,15 @@ struct LobbyView: View {
         .navigationBarHidden(true)
         .navigationDestination(isPresented: $lobbyVM.isGameStarted) {
             IntroView(
-                isHost: lobbyVM.isHost
+                isHost: lobbyVM.isHost,
+                onExitToMain: {
+                    lobbyVM.isGameStarted = false
+                    lobbyVM.isSessionActive = false
+                    lobbyVM.lobbyState = .initial
+                }
             )
         }
-    // 대기실 진입 시 시스템 화면을 90도 회전
+        // 대기실 진입 시 시스템 화면을 90도 회전
         .onAppear {
             UIDevice.current.setValue(UIInterfaceOrientation.landscapeRight.rawValue, forKey: "orientation")
             if #available(iOS 16.0, *) {
@@ -138,7 +143,7 @@ private extension LobbyView{
                     HStack(spacing: 8) {
                         Image(systemName: "person.3.fill")
                         //play.circle, play.circle.fill, play.fill
-         
+                        
                         Text("+\(lobbyVM.lobbyState.spectators.count)")
                     }
                     //.font(.system(size: 22, weight: .bold))

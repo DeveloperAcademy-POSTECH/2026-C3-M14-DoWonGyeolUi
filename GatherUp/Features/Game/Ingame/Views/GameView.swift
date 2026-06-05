@@ -83,6 +83,8 @@ struct GameView: View {
     @State private var isBlinking = false
     @State private var showScoreView = false
     
+    var onExitToMain: () -> Void
+    
     var gameTiles: [GameTile] = []
     var onRestartToIntro: ([GameTile]) -> Void = { _ in }
     
@@ -271,6 +273,14 @@ struct GameView: View {
                         showScoreView = false
                     }
                     viewModel.sendExitToLobbyMessage()
+                },
+                onExitToMain: {
+                    withAnimation(.easeInOut(duration: 0.5)) {
+                        showScoreView = false
+                        onExitToMain()
+                    }
+                    
+                    
                 }
             )
             // 상단으로 날아가는 transition을 삭제하고 부드러운 페이드 효과만 남김
@@ -281,5 +291,5 @@ struct GameView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    GameView()
+    GameView(onExitToMain: {})
 }
