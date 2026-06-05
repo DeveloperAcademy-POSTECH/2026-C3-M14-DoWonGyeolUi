@@ -12,16 +12,7 @@ import SwiftUI
 //MARK: - LobbyView
 struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
-    
-    private let redPlayers = [
-        Player(name: "도원결의", team: .red, isConnected: true),
-        Player(name: "", team: .red, isConnected: false)
-    ]
-    private let bluePlayers = [
-        Player(name: "코뮤니케이쇼온", team: .blue, isConnected: true),
-        Player(name: "", team: .blue, isConnected: false)
-    ]
-    
+
     var body: some View {
         
         ZStack {
@@ -67,7 +58,7 @@ struct LobbyView: View {
                     teamColor: Color("red_05"),
                     teamBG: Color("red_01"),
                     avatarBG: Color("red_03"),
-                    players: redPlayers,
+                    slots: lobbyVM.lobbyState.slots.filter({$0.team == .red}),
                     cardWidth: 340,
                     cardHeight: 236,
                     avatarSize: 115,
@@ -87,7 +78,7 @@ struct LobbyView: View {
                     teamColor: Color("blue_05"),
                     teamBG: Color("blue_01"),
                     avatarBG: Color("blue_03"),
-                    players: bluePlayers,
+                    slots: lobbyVM.lobbyState.slots.filter({$0.team == .blue}),
                     cardWidth: 340,
                     cardHeight: 236,
                     avatarSize: 115,
@@ -104,7 +95,7 @@ struct LobbyView: View {
                 isHost: lobbyVM.isHost
             )
         }
-    // 대기실 진입 시 시스템 화면을 진짜 90도 회전
+    // 대기실 진입 시 시스템 화면을 90도 회전
         .onAppear {
             UIDevice.current.setValue(UIInterfaceOrientation.landscapeRight.rawValue, forKey: "orientation")
             if #available(iOS 16.0, *) {
@@ -142,8 +133,9 @@ private extension LobbyView{
     var bottomBar: some View{
         HStack(spacing: 60) {
             //관전인원
+            //버튼 액션 -> 게임 시작으로 연결해 두었음. 수정 필요.
             HStack{
-                Button(action: { lobbyVM.triggerGameStart() }) {
+                Button(action: { lobbyVM.sendGameStart() }) {
                     HStack(spacing: 8) {
                         Image(systemName: "person.3.fill")
                         //play.circle, play.circle.fill, play.fill
@@ -160,9 +152,9 @@ private extension LobbyView{
                 }
             }
             Spacer()
-            
+            //버튼 액션 -> 게임 시작으로 연결해 두었음. 수정 필요.
             HStack(spacing: 10){
-                Button(action: { lobbyVM.triggerGameStart() }) {
+                Button(action: { lobbyVM.sendGameStart() }) {
                     HStack(spacing: 8) {
                         Image(systemName: "plus.circle.fill")
                         //play.circle, play.circle.fill, play.fill
@@ -176,7 +168,7 @@ private extension LobbyView{
                     .cornerRadius(16)
                 }
                 
-                Button(action: { lobbyVM.triggerGameStart() }) {
+                Button(action: { lobbyVM.sendGameStart() }) {
                     HStack(spacing: 8) {
                         Image(systemName: "play.fill")
                         //play.circle, play.circle.fill, play.fill
@@ -226,7 +218,7 @@ struct PlayerAvatar: View{
     let avatarSize: CGFloat
     let nameSize: CGFloat
     let nicknameColor: Color
-    let isConnected: Bool
+    let isOccupied: Bool
     
     var body: some View{
         VStack(spacing: 10){
@@ -238,11 +230,11 @@ struct PlayerAvatar: View{
                 //캐릭터 이미지 삽입
             }
             
-            Text(isConnected ? name : "대기중")
+            Text(isOccupied ? name : "대기중")
                 .font(.custom("TmoneyRoundWind-ExtraBold", size: 12))
                 .foregroundColor(nicknameColor)
         }
-        .opacity(isConnected ? 1.0 : 0.35)
+        .opacity(isOccupied ? 1.0 : 0.35)
     }
 }
 
@@ -251,7 +243,7 @@ struct TeamCard: View {
     let teamColor: Color
     let teamBG: Color
     let avatarBG: Color
-    let players: [Player]
+    let slots: [LobbySlot]
     let cardWidth: CGFloat
     let cardHeight: CGFloat
     let avatarSize: CGFloat
@@ -270,16 +262,16 @@ struct TeamCard: View {
                 )
             
             HStack(spacing: cardWidth * 0.08){
-                ForEach(players){ player in
+                ForEach(slots){ slot in
                     PlayerAvatar(
-                        name: player.name,
+                        name: slot.player?.nickname ?? "대기중",
                         teamColor: teamColor,
                         teamBG: teamBG,
                         avatarBG: avatarBG,
                         avatarSize: avatarSize,
                         nameSize: nameSize,
                         nicknameColor: nicknameColor,
-                        isConnected: player.isConnected
+                        isOccupied: slot.player != nil
                     )
                 }
             }

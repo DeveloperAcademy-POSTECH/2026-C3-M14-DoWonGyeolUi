@@ -88,7 +88,8 @@ class IntroViewModel: ObservableObject {
             flippedTileID: nil,
             redScore: 0,
             blueScore: 0,
-            initialTiles: tiles
+            initialTiles: tiles,
+            lobbyState: nil
         )
         SharePlayManager.shared.send(packet)
         
