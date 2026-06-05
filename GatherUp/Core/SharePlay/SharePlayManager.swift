@@ -65,6 +65,7 @@ class SharePlayManager: ObservableObject {
                             self.redScore = 0
                             self.blueScore = 0
                             self.initialTiles = nil
+                            self.lobbyState = .initial
                             
                         }
                     }
@@ -86,6 +87,7 @@ class SharePlayManager: ObservableObject {
     @Published var redScore = 0
     @Published var blueScore = 0
     @Published var initialTiles: [GameTile]?
+    @Published var lobbyState: LobbyState = .initial
     
     //메신저 생성
     private func setupMessenger(for session: GroupSession<GatherUpActivity>) {
@@ -97,6 +99,9 @@ class SharePlayManager: ObservableObject {
         receiveTask = Task {
             for await (message, _) in messenger.messages(of: GatherUpState.self){
                 self.initialTiles = message.initialTiles
+                if let lobbyState = message.lobbyState {
+                    self.lobbyState = lobbyState
+                }
                 self.currentStatus = message.currentStatus
                 self.flippedTileID = message.flippedTileID
                 self.redScore = message.redScore

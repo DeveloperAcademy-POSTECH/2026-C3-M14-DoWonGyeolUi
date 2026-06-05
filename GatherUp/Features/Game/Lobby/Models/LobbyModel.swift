@@ -18,6 +18,11 @@ struct LobbySpectator: Codable {
     let id: UUID
 }
 
+struct allParticipant: Codable {
+    var players: [LobbyPlayer]?
+    var spectators: [LobbySpectator]?
+}
+
 enum TeamState: String, Codable {
     
     case red
@@ -80,15 +85,18 @@ extension LobbyState {
         
         slots[emptySlot].player = player
     }
+    mutating func addSpectator(_ spectator: LobbySpectator) {
+        guard !spectators.contains(where: { $0.id == spectator.id }) else { return }
+        spectators.append(spectator)
+    }
 }
 
 
 // 이 함수가 실행되었을 때 (닉네임 설정 버튼이 트리거)
 
-//
+// 플레이어랑 관전자는 어떻게 구분하지? 음....
 // 2. 이미 있다면 종료
 // 3. 빈 슬롯이 있는가?
 // 4. 빈 슬롯이 없다면 종료
 // 5. 빈 슬롯이 있다면 해당 슬롯의 player에 LobbyPlayer를 할당
-
 
