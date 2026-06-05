@@ -15,20 +15,43 @@ class SoundManager {
     // 오디오 플레이어 객체 (소리 재생하는 역할)
     var player: AVAudioPlayer?
     
-    // 이어폰 뺐다가 다시 연결했을 때 재생하기 위해 마지막 재생 정보 저장
     private var lastPlayedName: String? // 음원 이름
     private var lastPlayedExt: String? // 음원 확장자
     private var lastPlayedLoop: Bool = false // 음원 반복 여부
+    private var isMuted = false // 음소거 여부
     
-    // 사온드 재생 함수
+    // 음소거 토글 함수 (누르면 음소거되는 기능)
+    func toggleMute() {
+        isMuted.toggle()
+
+        if isMuted {
+            player?.stop()
+        } else {
+            guard let name = lastPlayedName,
+                  let ext = lastPlayedExt else {
+                return
+            }
+
+            playSound(
+                name: name,
+                ext: ext,
+                loop: lastPlayedLoop
+            )
+        }
+    }
+    
+    // 사운드 재생 함수
     func playSound(name: String, ext: String, loop: Bool = false) { // 음원 이름, 확장자, 반복 여부
+        
+        // 음소거 체크
+        guard !isMuted else { return }
         
         // 오디오 정보를 변수에 저장
         self.lastPlayedName = name
         self.lastPlayedExt = ext
         self.lastPlayedLoop = loop
         
-        // Bundle. .. 코드를 통해 앱 파일 목록에서 음원 파일 경로 찾기
+        // Bundle.main.url 코드를 통해 앱 파일 목록에서 음원 파일 경로 찾기
         guard let url = Bundle.main.url(forResource: name, withExtension: ext) // 활용시 적절하게 바꿔서 사용
         else {
             return
@@ -58,4 +81,5 @@ class SoundManager {
         }
     }
 }
+
 

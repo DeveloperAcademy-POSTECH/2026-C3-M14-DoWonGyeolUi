@@ -12,6 +12,9 @@ struct MainView: View {
     @StateObject private var lobbyVM = LobbyViewModel()
     @State private var showSheet = false
     
+    // BGM 음소거 상태
+    @State private var isMuted = false
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -32,7 +35,7 @@ struct MainView: View {
                             Button {
                                 // TODO: 온보딩 열리게 하는 기능 넣기
                             } label: {
-                                Image(systemName: "questionmark.circle")
+                                Image(systemName: "questionmark")
                                     .font(.system(size: 20))
                                     .foregroundColor(.black)
                                     .frame(width: 34, height: 34)
@@ -40,8 +43,10 @@ struct MainView: View {
                                     .clipShape(Circle())
                             }
                             
+                            // BGM 컨트롤 버튼 : 누르면 음소거 활성화/비활성화
                             Button {
-                                // TODO: 음소거 기능 넣기
+                                SoundManager.instance.toggleMute()
+                                isMuted.toggle()
                             } label: {
                                 Image(systemName: "speaker.wave.2.fill")
                                     .font(.system(size: 20))
