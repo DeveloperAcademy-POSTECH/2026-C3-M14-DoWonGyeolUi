@@ -210,7 +210,7 @@ struct GameView: View {
                 StripePattern(primaryColor: primaryColor, secondaryColor: secondaryColor)
                     .frame(width: barGeo.size.width * CGFloat(ratio))
                     .animation(.linear(duration: 0.1), value: viewModel.timeRemaining)
-                    // 우측 끝부분만 둥글게 자르기
+                // 우측 끝부분만 둥글게 자르기
                     .clipShape(RightRoundedRectangle(radius: 9))
             }
         }
@@ -270,6 +270,7 @@ struct GameView: View {
                     withAnimation(.easeInOut(duration: 0.5)) {
                         showScoreView = false
                     }
+                    viewModel.sendExitToLobbyMessage()
                 }
             )
             // 상단으로 날아가는 transition을 삭제하고 부드러운 페이드 효과만 남김
