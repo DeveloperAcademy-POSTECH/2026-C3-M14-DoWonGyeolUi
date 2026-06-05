@@ -41,11 +41,13 @@ struct LobbyNicknameView: View {
                     Text("닉네임을 입력해주세요")
                         .font(.custom("TmoneyRoundWind-ExtraBold", size: 10))
                         .foregroundColor(Color("red_05"))
+                        .opacity(nicknameVM.showEmptyNameError ? 1.0 : 0.0)
                 }
             }
             
             Button(action: {
-                //닉네임이 정상이라면, 모델에 넘겨서 로비에 등록 
+                //닉네임이 정상이라면, 모델에 넘겨서 로비에 등록
+                //confirm 함수 안에서 빈 값 검사 후 성공 시 confirmedName 넘김
 //                nicknameVM.confirm { confirmedName in
 //                    lobbyVM.confirmNickname(confirmedName)
             }) {
@@ -71,7 +73,7 @@ struct LobbyNicknameView: View {
     LobbyNicknameView(lobbyVM: LobbyViewModel())
 }
 
-//MARK - 설정버튼 action 주석 해제 시 - LobbyViewModel에 있어야 하는 함수
+// MARK: 설정버튼 action 주석 해제 시 - LobbyViewModel에 있어야 하는 함수
 
 //func confirmNickname(_ nickname: String) {
 //    guard let session = manager.currentSession else { return }
@@ -99,4 +101,23 @@ struct LobbyNicknameView: View {
 //    )
 //    
 //    SharePlayManager.shared.send(packet)
+//}
+
+// MARK: LobbyView에서 dim+모달 띄우려면
+//로비뷰의 가장 바깥 Zstack안에 가장 마지막 레이어로 아래 코드 추가
+//if lobbyVM.isNicknameInputPresented {
+//    Color.black
+//        .opacity(0.45)
+//        .ignoresSafeArea()
+//    
+//    VStack {
+//        Spacer()
+//            .frame(height: 92)
+//        
+//        LobbyNicknameView(lobbyVM: lobbyVM)
+//        
+//        Spacer()
+//            .frame(height: 92)
+//    }
+//    .frame(maxWidth: .infinity, maxHeight: .infinity)
 //}
