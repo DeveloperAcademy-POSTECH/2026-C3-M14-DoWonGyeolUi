@@ -10,14 +10,20 @@ import GroupActivities
 
 struct MainView: View {
     @StateObject private var lobbyVM = LobbyViewModel()
-    @State private var showSheet = false
+    
+    // SharePlay Sheet 보여줄지 여부
+    @State private var showSharePlaySheet = false
     
     // BGM 음소거 상태
     @State private var isMuted = false
     
+    // RootView로부터 showOnboarding 변수 바인딩
+    @Binding var showOnboarding: Bool
+    
     var body: some View {
         NavigationStack {
             ZStack {
+                
                 
                 Image("MainPageBG")
                     .resizable()
@@ -32,8 +38,9 @@ struct MainView: View {
                         
                         HStack(spacing: 14) {
                             
+                            // 온보딩 보여주는 버튼
                             Button {
-                                // TODO: 온보딩 열리게 하는 기능 넣기
+                                showOnboarding = true
                             } label: {
                                 Image(systemName: "questionmark")
                                     .font(.system(size: 20))
@@ -84,7 +91,7 @@ struct MainView: View {
                         Task {
                             do {
                                 _ = try await GatherUpActivity().activate()
-                                showSheet = true
+                                showSharePlaySheet = true
                             } catch {
                                 print("SharePlay activation failed:", error)
                             }
@@ -105,8 +112,14 @@ struct MainView: View {
                     
                     Spacer()
                 }
+                
                 .frame(maxHeight: .infinity)
+                
+
+                
             }
+            
+            
             
             // LobbyView로 라우팅 (SharePlay 연결 완료 시)
             .navigationDestination(isPresented: $lobbyVM.isSessionActive) {
@@ -114,19 +127,20 @@ struct MainView: View {
             }
             
             // SharePlay 참여자 초대 UI
-            .sheet(isPresented: $showSheet) {
+            .sheet(isPresented: $showSharePlaySheet) {
                 ActivitySharingViewController(activity: GatherUpActivity())
             }
             
             .onChange(of: lobbyVM.isSessionActive) { _, isActive in
                 if isActive {
-                    showSheet = false
+                    showSharePlaySheet = false
                 }
             }
+            
         }
     }
 }
 
 #Preview {
-    MainView()
+    MainView(showOnboarding: .constant(false))
 }

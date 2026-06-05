@@ -1,5 +1,5 @@
 //
-//  Untitled.swift
+//  OnboardingViewModel.swift
 //  GatherUp
 //
 //  Created by Junbeom Kim on 5/29/26.

@@ -12,25 +12,25 @@ import SwiftUI
 
 struct RootView: View {
     
-    // 앱 최초 진입 상태 (onboarding 여부)
+    // 앱 최초 진입 상태 (onboarding 보여주기 여부 - 켜자마자 보여주어야 하니 true로 설정)
     @State private var showOnboarding: Bool = true
-
+    
     var body: some View {
-        Group {
+        
+        ZStack {
+            MainView(showOnboarding: $showOnboarding)
+            
             if showOnboarding {
                 OnboardingView {
                     showOnboarding = false
                 }
-            } else {
-                MainView()
-                    .transition(.opacity)
             }
         }
         .onAppear {
             SoundManager.instance.playSound(
                 name: "PowerUp",
                 ext: "mp3",
-                loop: true 
+                loop: true
             )
         }
     }
