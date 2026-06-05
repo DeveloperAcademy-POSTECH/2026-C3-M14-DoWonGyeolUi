@@ -58,7 +58,7 @@ struct LobbyView: View {
                     teamColor: Color("red_05"),
                     teamBG: Color("red_01"),
                     avatarBG: Color("red_03"),
-                    players: redPlayers,
+                    slots: lobbyVM.lobbyState.slots.filter({$0.team == .red}),
                     cardWidth: 340,
                     cardHeight: 236,
                     avatarSize: 115,
@@ -78,7 +78,7 @@ struct LobbyView: View {
                     teamColor: Color("blue_05"),
                     teamBG: Color("blue_01"),
                     avatarBG: Color("blue_03"),
-                    players: bluePlayers,
+                    slots: lobbyVM.lobbyState.slots.filter({$0.team == .blue}),
                     cardWidth: 340,
                     cardHeight: 236,
                     avatarSize: 115,
@@ -218,7 +218,7 @@ struct PlayerAvatar: View{
     let avatarSize: CGFloat
     let nameSize: CGFloat
     let nicknameColor: Color
-    let isConnected: Bool
+    let isOccupied: Bool
     
     var body: some View{
         VStack(spacing: 10){
@@ -230,11 +230,11 @@ struct PlayerAvatar: View{
                 //캐릭터 이미지 삽입
             }
             
-            Text(isConnected ? name : "대기중")
+            Text(isOccupied ? name : "대기중")
                 .font(.custom("TmoneyRoundWind-ExtraBold", size: 12))
                 .foregroundColor(nicknameColor)
         }
-        .opacity(isConnected ? 1.0 : 0.35)
+        .opacity(isOccupied ? 1.0 : 0.35)
     }
 }
 
@@ -243,7 +243,7 @@ struct TeamCard: View {
     let teamColor: Color
     let teamBG: Color
     let avatarBG: Color
-    let players: [Player]
+    let slots: [LobbySlot]
     let cardWidth: CGFloat
     let cardHeight: CGFloat
     let avatarSize: CGFloat
@@ -262,16 +262,16 @@ struct TeamCard: View {
                 )
             
             HStack(spacing: cardWidth * 0.08){
-                ForEach(players){ player in
+                ForEach(slots){ slot in
                     PlayerAvatar(
-                        name: player.name,
+                        name: slot.player?.nickname ?? "대기중",
                         teamColor: teamColor,
                         teamBG: teamBG,
                         avatarBG: avatarBG,
                         avatarSize: avatarSize,
                         nameSize: nameSize,
                         nicknameColor: nicknameColor,
-                        isConnected: player.isConnected
+                        isOccupied: slot.player != nil
                     )
                 }
             }
