@@ -99,12 +99,15 @@ struct LobbyView: View {
                 },
                 onExitToMain: {
                     print("onExitToMain 호출됨")
-                    print("leave() 호출 전 currentSession:", SharePlayManager.shared.currentSession as Any)
-                    lobbyVM.isGameStarted = false
-                    lobbyVM.isSessionActive = false
-                    lobbyVM.lobbyState = .initial
+                    print("end() 호출 전 currentSession:", SharePlayManager.shared.currentSession as Any)
                     SharePlayManager.shared.currentSession?.end() //세션 종료
-                    print("leave 호출 후 currentSession:", SharePlayManager.shared.currentSession as Any)
+                    print("end 호출 후 currentSession:", SharePlayManager.shared.currentSession as Any)
+                    
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        lobbyVM.isGameStarted = false
+                        lobbyVM.isSessionActive = false
+                        lobbyVM.lobbyState = .initial
+                    }
                 }
             )
         }
