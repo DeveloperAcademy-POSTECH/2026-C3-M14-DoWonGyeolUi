@@ -35,6 +35,8 @@ class SharePlayManager: ObservableObject {
         Task {
             for await session in GatherUpActivity.sessions() {
                 
+                print("🆕 새로운 session 감지:", session.id)
+                
                 // 현재 활성 세션 저장 (앱 전역에서 참조 가능하도록 유지)
                 self.currentSession = session
                 
@@ -43,33 +45,31 @@ class SharePlayManager: ObservableObject {
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] state in
                         guard let self = self else { return }
-                        //디버깅용
-                        print("📡 session state 변경:")
-                        // GroupSession이 정상적으로 연결(.joined)되었을 때
+                        
+                        print("📡 session state:", state)
+                        
                         if state == .joined {
                             print("✅ session joined")
-                            // activeParticipants는 실제로 세션에 참여한 기기 목록
-                            // 빈 값이 아닐 경우 "실제 상대방 참여 완료"로 판단
+                            
                             if !session.activeParticipants.isEmpty {
                                 self.isSessionJoined = true
                             }
-                        }
-                        // 세션이 종료되었거나 시스템에 의해 무효화된 경우
-                        // (통화 종료, 강제 종료, 네트워크 끊김 등)
-                        else if case .invalidated = state {
+                            
+                        } else if case .invalidated = state {
+                            
                             print("🧹 session invalidated - 정리 로직 실행")
+                            
                             receiveTask?.cancel()
                             self.receiveTask = nil
                             self.messenger = nil
-                            self.isSessionJoined = false // UI에서 로비/게임 상태 초기화
-                            self.currentSession = nil // 이전 세션 참조 제거 (메모리/상태 정리)
-                            self.flippedTileID = nil //이하 동일 (초기화)
+                            self.isSessionJoined = false
+                            self.currentSession = nil
+                            self.flippedTileID = nil
                             self.currentStatus = .lobby
                             self.redScore = 0
                             self.blueScore = 0
                             self.initialTiles = nil
                             self.lobbyState = .initial
-                            
                         }
                     }
                     .store(in: &self.cancellables)
