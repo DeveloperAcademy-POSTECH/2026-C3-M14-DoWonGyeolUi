@@ -58,7 +58,6 @@ class SharePlayManager: ObservableObject {
                         // (통화 종료, 강제 종료, 네트워크 끊김 등)
                         else if case .invalidated = state {
                             print("🧹 session invalidated - 정리 로직 실행")
-                            
                             receiveTask?.cancel()
                             self.receiveTask = nil
                             self.messenger = nil

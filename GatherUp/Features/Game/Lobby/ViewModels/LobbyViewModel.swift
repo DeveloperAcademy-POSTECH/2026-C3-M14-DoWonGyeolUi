@@ -61,6 +61,10 @@ class LobbyViewModel: ObservableObject {
                         self.isSessionActive = true
                     }
                 }
+                else {
+                    isSessionActive = false
+                    isGameStarted = false
+                }
             }
             .store(in: &cancellables)
         
