@@ -48,8 +48,8 @@ struct LobbyNicknameView: View {
             Button(action: {
                 //닉네임이 정상이라면, 모델에 넘겨서 로비에 등록
                 //confirm 함수 안에서 빈 값 검사 후 성공 시 confirmedName 넘김
-//                nicknameVM.confirm { confirmedName in
-//                    lobbyVM.confirmNickname(confirmedName)
+                nicknameVM.confirm { confirmedName in
+                    lobbyVM.confirmNickname(confirmedName)} //닉네임 설정 후 슬롯에 플레이어 배정. 상태 전송 패킷 송신.
             }) {
                 Text("설정 완료")
                     .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
@@ -75,49 +75,8 @@ struct LobbyNicknameView: View {
 
 // MARK: 설정버튼 action 주석 해제 시 - LobbyViewModel에 있어야 하는 함수
 
-//func confirmNickname(_ nickname: String) {
-//    guard let session = manager.currentSession else { return }
-//    
-//    let myID = session.localParticipant.id
-//    
-//    let player = LobbyPlayer(
-//        id: myID,
-//        nickname: nickname
-//    )
-//    
-//    if let index = lobbyState.slots.firstIndex(where: { $0.player == nil }) {
-//        lobbyState.slots[index].player = player
-//    }
-//    
-//    isNicknameInputPresented = false
-//    
-//    let packet = GatherUpState(
-//        currentStatus: .lobby,
-//        flippedTileID: nil,
-//        redScore: 0,
-//        blueScore: 0,
-//        initialTiles: nil,
-//        lobbyState: lobbyState
-//    )
-//    
-//    SharePlayManager.shared.send(packet)
-//}
+
 
 // MARK: LobbyView에서 dim+모달 띄우려면
 //로비뷰의 가장 바깥 Zstack안에 가장 마지막 레이어로 아래 코드 추가
-//if lobbyVM.isNicknameInputPresented {
-//    Color.black
-//        .opacity(0.45)
-//        .ignoresSafeArea()
-//    
-//    VStack {
-//        Spacer()
-//            .frame(height: 92)
-//        
-//        LobbyNicknameView(lobbyVM: lobbyVM)
-//        
-//        Spacer()
-//            .frame(height: 92)
-//    }
-//    .frame(maxWidth: .infinity, maxHeight: .infinity)
-//}
+

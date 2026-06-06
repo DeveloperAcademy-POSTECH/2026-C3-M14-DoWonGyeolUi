@@ -86,6 +86,23 @@ struct LobbyView: View {
                     nicknameColor: Color("blue_05")
                 )
             }
+            //isNicknameInputPresented true면 배경 딤 + 닉네임뷰 표시
+            if lobbyVM.isNicknameInputPresented {
+                Color.black
+                    .opacity(0.45)
+                    .ignoresSafeArea()
+                
+                VStack {
+                    Spacer()
+                        .frame(height: 92)
+                    
+                    LobbyNicknameView(lobbyVM: lobbyVM)
+                    
+                    Spacer()
+                        .frame(height: 92)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
         }
         .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
@@ -102,6 +119,8 @@ struct LobbyView: View {
                 if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
                     let geometryUpdate = UIWindowScene.GeometryPreferences.iOS(interfaceOrientations: .landscapeRight)
                     windowScene.requestGeometryUpdate(geometryUpdate)
+                    //로비 입장 시 관전,플레이어 flow 구분.
+                    lobbyVM.handleLobbyEntry()
                 }
             }
         }
