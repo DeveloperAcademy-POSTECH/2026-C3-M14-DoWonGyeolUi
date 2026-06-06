@@ -101,6 +101,7 @@ struct LobbyView: View {
                     lobbyVM.isGameStarted = false
                     lobbyVM.isSessionActive = false
                     lobbyVM.lobbyState = .initial
+                    SharePlayManager.shared.currentSession?.leave() //세션 종료
                 }
             )
         }
