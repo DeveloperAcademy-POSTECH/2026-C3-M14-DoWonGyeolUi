@@ -103,7 +103,7 @@ struct LobbyView: View {
                     lobbyVM.isGameStarted = false
                     lobbyVM.isSessionActive = false
                     lobbyVM.lobbyState = .initial
-                    SharePlayManager.shared.currentSession?.leave() //세션 종료
+                    SharePlayManager.shared.currentSession?.end() //세션 종료
                     print("leave 호출 후 currentSession:", SharePlayManager.shared.currentSession as Any)
                 }
             )
