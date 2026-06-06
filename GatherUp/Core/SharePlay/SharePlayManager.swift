@@ -43,9 +43,11 @@ class SharePlayManager: ObservableObject {
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] state in
                         guard let self = self else { return }
-                        
+                        //디버깅용
+                        print("📡 session state 변경:")
                         // GroupSession이 정상적으로 연결(.joined)되었을 때
                         if state == .joined {
+                            print("✅ session joined")
                             // activeParticipants는 실제로 세션에 참여한 기기 목록
                             // 빈 값이 아닐 경우 "실제 상대방 참여 완료"로 판단
                             if !session.activeParticipants.isEmpty {
@@ -55,6 +57,8 @@ class SharePlayManager: ObservableObject {
                         // 세션이 종료되었거나 시스템에 의해 무효화된 경우
                         // (통화 종료, 강제 종료, 네트워크 끊김 등)
                         else if case .invalidated = state {
+                            print("🧹 session invalidated - 정리 로직 실행")
+                            
                             receiveTask?.cancel()
                             self.receiveTask = nil
                             self.messenger = nil
