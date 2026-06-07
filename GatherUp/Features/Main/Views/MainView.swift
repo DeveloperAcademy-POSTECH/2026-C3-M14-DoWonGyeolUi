@@ -4,12 +4,10 @@
 //
 //  Created by 채유성 on 5/30/26.
 //
+//  메인페이지 UI
 
 import SwiftUI
 import GroupActivities
-
-
-
 
 struct MainView: View {
     @StateObject private var lobbyVM = LobbyViewModel()
@@ -58,7 +56,7 @@ struct MainView: View {
                                 SoundManager.instance.toggleMute()
                                 isMuted.toggle()
                             } label: {
-                                Image(systemName: "speaker.wave.2.fill")
+                                Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill") // 음소거 여부에 따라 아이콘 변경
                                     .font(.system(size: 20))
                                     .foregroundColor(.black)
                                     .frame(width: 34, height: 34)
@@ -117,12 +115,7 @@ struct MainView: View {
                 }
                 
                 .frame(maxHeight: .infinity)
-                
-
-                
             }
-            
-            
             
             // LobbyView로 라우팅 (SharePlay 연결 완료 시)
             .navigationDestination(isPresented: $lobbyVM.isSessionActive) {
