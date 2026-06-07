@@ -193,25 +193,30 @@ struct OnboardingCardRow: View {
                 
                 // 4. 설명 하단 문구
                 VStack(spacing: 4) {
-                    HStack(spacing: 0) {
-                        highliteText(page.highliteText)
-                        bodyText(" 버튼을 누르면")
-                    }
-                    
-                    bodyText("대기실로 바로 입장합니다\n\n이제 게임을 함께 즐겨보세요!")
+                    highliteTextAndbodyText(page.highliteText, "버튼을 누르면")
+                    bodyText("대기실로 바로 입장합니다.")
+                        .padding(.bottom, 20)
+                    bodyText("이제 게임을 함께 즐겨보세요!")
                 }
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 62)
             }
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 498) // 카드 크기 고정
-        .background(RoundedRectangle(cornerRadius: 24).fill(.white))
-        .padding(.horizontal, 24)
+        .modifier(OnboardingCardStyle())
     }
 }
 
-// 터치 시 투명도 없이 어두워지기만 하는 버튼 (수정했으요호)
+struct OnboardingCardStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity)
+            .frame(height: 498) // 카드 크기 고정
+            .background(RoundedRectangle(cornerRadius: 24).fill(.white))
+            .padding(.horizontal, 24)
+    }
+    
+}
+// 터치 시 투명도 없이 어두워지기만 하는 버튼
 struct OnboardingButtonStyle: ButtonStyle {
     let backgroundColor: Color
     
