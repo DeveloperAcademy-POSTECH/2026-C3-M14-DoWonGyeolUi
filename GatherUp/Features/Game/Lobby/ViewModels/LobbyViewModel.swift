@@ -13,7 +13,7 @@
 
 import SwiftUI
 import GroupActivities
-internal import Combine
+import Combine
 
 // Combine은 시간에 따라 변하는 데이터 스트림을 처리하는 프레임워크
 @MainActor

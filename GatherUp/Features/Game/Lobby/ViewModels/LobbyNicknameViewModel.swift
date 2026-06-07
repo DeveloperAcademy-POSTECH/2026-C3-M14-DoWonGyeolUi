@@ -6,7 +6,7 @@
 //
 import SwiftUI
 import GroupActivities
-internal import Combine
+import Combine
 
 
 @MainActor
