@@ -1,5 +1,5 @@
 import SwiftUI
-internal import Combine
+import Combine
 import CoreGraphics
 
 // 인트로 화면 상태 및 타일 생성 로직 관리 뷰 모델

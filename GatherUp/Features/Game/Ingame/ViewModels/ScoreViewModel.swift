@@ -1,5 +1,5 @@
 import SwiftUI
-internal import Combine
+import Combine
 
 // 스코어보드 화면의 데이터 및 애니메이션 연출 상태를 관리하는 뷰 모델
 class ScoreViewModel: ObservableObject {
