@@ -15,8 +15,8 @@ struct MainView: View {
     // SharePlay Sheet 보여줄지 여부
     @State private var showSharePlaySheet = false
     
-    // BGM 음소거 상태
-    @State private var isMuted = false
+    // 음소거 여부 불러오기 위한 상태 변수
+    @State private var soundManager = SoundManager.instance
     
     // RootView로부터 showOnboarding 변수 바인딩
     @Binding var showOnboarding: Bool
@@ -24,8 +24,7 @@ struct MainView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                
-                
+
                 Image("MainPageBG")
                     .resizable()
                     .scaledToFill()
@@ -53,15 +52,18 @@ struct MainView: View {
                             
                             // BGM 컨트롤 버튼 : 누르면 음소거 활성화/비활성화
                             Button {
-                                SoundManager.instance.toggleMute()
-                                isMuted.toggle()
+                                soundManager.toggleMute()
                             } label: {
-                                Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill") // 음소거 여부에 따라 아이콘 변경
-                                    .font(.system(size: 20))
-                                    .foregroundColor(.black)
-                                    .frame(width: 34, height: 34)
-                                    .background(Color.white)
-                                    .clipShape(Circle())
+                                Image(
+                                    systemName: soundManager.isMuted
+                                    ? "speaker.slash.fill"
+                                    : "speaker.wave.2.fill"
+                                )
+                                .font(.system(size: 20))
+                                .foregroundColor(.black)
+                                .frame(width: 34, height: 34)
+                                .background(Color.white)
+                                .clipShape(Circle())
                             }
                         }
                     }
