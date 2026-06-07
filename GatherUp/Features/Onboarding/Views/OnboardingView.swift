@@ -70,6 +70,8 @@ struct OnboardingView: View {
 struct OnboardingCardRow: View {
     let page: OnboardingPageData
     
+    
+    
     var body: some View {
         VStack(spacing: 0) {
             switch page.contentType {
@@ -113,7 +115,7 @@ struct OnboardingCardRow: View {
                                 .offset(x: 72, y: 25)
                         )
                     }
-                } else if case .centerImage(let imageName, let handOffset) = page.contentType {
+                } else if case .centerImage(let imageName) = page.contentType {
                     Image(imageName)
                         .resizable()
                         .scaledToFit()
@@ -122,7 +124,7 @@ struct OnboardingCardRow: View {
                             Image(systemName: "hand.tap.fill")
                                 .font(.system(size: 32))
                                 .foregroundColor(Color("orange_04"))
-                                .offset(x: handOffset.width, y: handOffset.height)
+                                .offset(x:69, y:105 )
                         )
                 }
                 
