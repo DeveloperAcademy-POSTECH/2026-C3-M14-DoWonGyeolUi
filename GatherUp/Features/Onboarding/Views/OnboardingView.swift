@@ -73,7 +73,7 @@ struct OnboardingCardRow: View {
                 
                 // 공통 대제목
                 Text(page.title)
-                    .font(.system(size: 24, weight: .bold))
+                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 24))
                     .foregroundColor(Color("gray_11"))
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
@@ -128,15 +128,15 @@ struct OnboardingCardRow: View {
                 // 공통 하단 설명 문구
                 VStack(spacing: 4) {
                     Text(page.descriptionTop)
-                        .font(.system(size: 18, weight: .regular))
+                        .font(.custom("TmoneyRoundWind-Regular", size: 18))
                         .foregroundColor(Color(hex:"282828"))
                     
                     HStack(spacing: 0) {
                         Text(page.descriptionHighlight)
-                            .font(.system(size: 16, weight: .bold))
+                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
                             .foregroundColor(Color("orange_05"))
                         Text(page.descriptionBottom)
-                            .font(.system(size: 18, weight: .regular))
+                            .font(.custom("TmoneyRoundWind-Regular", size: 18))
                             .foregroundColor(Color(hex:"282828"))
                     }
                 }
@@ -146,7 +146,7 @@ struct OnboardingCardRow: View {
             case .onlyText:
                 // 1. 대제목
                 Text(page.title)
-                    .font(.system(size: 24, weight: .bold))
+                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 24))
                     .foregroundColor(Color("gray_11"))
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
@@ -158,19 +158,19 @@ struct OnboardingCardRow: View {
                 // 2. 설명 상단 문구
                 VStack(spacing: 4) {
                     Text("전화를 연결 후")
-                        .font(.system(size: 18, weight: .regular))
+                        .font(.custom("TmoneyRoundWind-Regular", size: 18))
                         .foregroundColor(Color(hex:"282828"))
                     
                     Text("FaceTime 화면에 팝업이 뜨면")
-                        .font(.system(size: 18, weight: .regular))
+                        .font(.custom("TmoneyRoundWind-Regular", size: 18))
                         .foregroundColor(Color(hex:"282828"))
                     
                     HStack(spacing: 0) {
                         Text(page.descriptionHighlight)
-                            .font(.system(size: 18, weight: .bold))
+                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
                             .foregroundColor(Color("orange_05"))
                         Text(page.descriptionBottom)
-                            .font(.system(size: 18, weight: .regular))
+                            .font(.custom("TmoneyRoundWind-Regular", size: 18))
                             .foregroundColor(Color(hex:"282828"))
                     }
                 }
@@ -191,15 +191,15 @@ struct OnboardingCardRow: View {
                 VStack(spacing: 4) {
                     HStack(spacing: 0) {
                         Text("[시작]")
-                            .font(.system(size: 16, weight: .bold))
+                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
                             .foregroundColor(Color("orange_05"))
                         Text(" 버튼을 누르면")
-                            .font(.system(size: 18, weight: .regular))
+                            .font(.custom("TmoneyRoundWind-Regular", size: 18))
                             .foregroundColor(Color(hex:"282828"))
                     }
                     
                     Text("대기실로 바로 입장합니다\n\n이제 게임을 함께 즐겨보세요!")
-                        .font(.system(size: 18, weight: .regular))
+                        .font(.custom("TmoneyRoundWind-Regular", size: 18))
                         .foregroundColor(Color(hex:"282828"))
                 }
                 .multilineTextAlignment(.center)
@@ -213,6 +213,23 @@ struct OnboardingCardRow: View {
     }
 }
 
+// 터치 시 투명도 없이 어두워지기만 하는 버튼 (수정했으요호)
+struct OnboardingButtonStyle: ButtonStyle {
+    let backgroundColor: Color
+    
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(backgroundColor)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.black.opacity(configuration.isPressed ? 0.15 : 0))
+            )
+    }
+}
+
 // 다음 버튼 컴포넌트
 struct OnboardingNextButton: View {
     let title: String
@@ -220,18 +237,19 @@ struct OnboardingNextButton: View {
     
     // 버튼 텍스트가 "시작하기"일 때는 orange_05, 그 외(다음 등)에는 orange_04를 반환합니다.
     private var buttonBackgroundColor: Color {
-        title == "시작하기" ? Color("orange_05") : Color("orange_04")
+        title == "시작하기" ? Color("orange_04") : Color("orange_03")
     }
     
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 16, weight: .bold))
+                .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
                 .foregroundStyle(Color("gray_01"))
                 .frame(maxWidth: .infinity)
                 .frame(height: 60)
-                .background(RoundedRectangle(cornerRadius: 8).fill(buttonBackgroundColor)) // 💡 동적 색상 적용
         }
+        // 기본 DefaultButtonStyle 대신 배경이 비치지 않는 커스텀 스타일을 지정합니다.
+        .buttonStyle(OnboardingButtonStyle(backgroundColor: buttonBackgroundColor))
     }
 }
 

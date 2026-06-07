@@ -13,7 +13,7 @@
 
 import SwiftUI
 import GroupActivities
-internal import Combine
+import Combine
 
 // Combine은 시간에 따라 변하는 데이터 스트림을 처리하는 프레임워크
 @MainActor
@@ -108,8 +108,7 @@ class LobbyViewModel: ObservableObject {
         )
         SharePlayManager.shared.send(packet)
     }
-    
-    func handleLobbyEntry () {
+    func handleLobbyEntry() {
         guard let session = manager.currentSession else{return}
         let myID = session.localParticipant.id
         
@@ -133,6 +132,33 @@ class LobbyViewModel: ObservableObject {
         else {
             isNicknameInputPresented = true
         }
+    }
+    func confirmNickname(_ nickname: String) {
+        guard let session = manager.currentSession else { return }
+        
+        let myID = session.localParticipant.id
+        
+        let player = LobbyPlayer(
+            id: myID,
+            nickname: nickname
+        )
+        
+        if let index = lobbyState.slots.firstIndex(where: { $0.player == nil }) {
+            lobbyState.slots[index].player = player
+        }
+        
+        isNicknameInputPresented = false
+        
+        let packet = GatherUpState(
+            currentStatus: .lobby,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil,
+            lobbyState: lobbyState
+        )
+        
+        SharePlayManager.shared.send(packet)
     }
     
 }

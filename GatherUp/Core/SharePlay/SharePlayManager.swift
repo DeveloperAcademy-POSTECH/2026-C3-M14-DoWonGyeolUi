@@ -7,7 +7,7 @@
 //  SharePlay 세션 감지 및 상태 변화 관리 & 앱 전역에서 세션 상태를 공유하는 Manager 클래스 파일
 
 import GroupActivities
-internal import Combine
+import Combine
 import Foundation
 
 // MainActor로 설정해 UI와 세션 상태가 항상 메인 스레드에서 안전하게 동작하도록 보장
