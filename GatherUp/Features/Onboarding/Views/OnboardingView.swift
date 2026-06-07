@@ -69,63 +69,71 @@ struct OnboardingView: View {
 // 재사용되는 온보딩 카드 뷰
 struct OnboardingCardRow: View {
     let page: OnboardingPageData
-    
-    
+    var headTitle: some View {
+        Text(page.title)
+            .font(.custom("TmoneyRoundWind-ExtraBold", size: 24))
+            .foregroundColor(Color("gray_11"))
+            .multilineTextAlignment(.center)
+            .lineSpacing(4)
+            .padding(.top, 46)
+            .fixedSize(horizontal: false, vertical: true)
+        
+    }
+    var sharePlayCircle: some View {
+        ZStack {
+            Circle()
+                .fill(Color(hex: "FFEDDE"))
+                .frame(width: 239, height: 239)
+            
+            Circle()
+                .fill(Color("orange_01"))
+                .frame(width: 141, height: 141)
+            
+            HStack(spacing: 6) {
+                Image(systemName: "shareplay")
+                    .font(.system(size: 22, weight: .regular))
+                Text("SharePlay")
+                    .font(.system(size: 20, weight: .regular))
+            }
+            .foregroundColor(Color("gray_01"))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(RoundedRectangle(cornerRadius: 10.11).fill(Color(hex: "1C231E")))
+            .overlay(
+                Image(systemName: "hand.tap.fill")
+                    .font(.system(size: 32))
+                    .foregroundColor(Color("orange_04"))
+                    .offset(x: 72, y: 25)
+            )
+        }
+    }
+    var onboardingFriend: some View {
+        Image("onboarding_friend")
+            .resizable()
+            .scaledToFit()
+            .frame(height: 239)
+            .overlay(
+                Image(systemName: "hand.tap.fill")
+                    .font(.system(size: 32))
+                    .foregroundColor(Color("orange_04"))
+                    .offset(x:69, y:105 )
+            )
+    }
     
     var body: some View {
         VStack(spacing: 0) {
             switch page.contentType {
             case .sharePlayIcon, .centerImage:
                 // 1. 공통 대제목
-                Text(page.title)
-                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 24))
-                    .foregroundColor(Color("gray_11"))
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(4)
-                    .padding(.top, 46)
-                    .fixedSize(horizontal: false, vertical: true)
-                
+                headTitle
                 Spacer(minLength: 10)
                 
                 // 2. 중앙 콘텐츠 구역
                 if case .sharePlayIcon = page.contentType {
-                    ZStack {
-                        Circle()
-                            .fill(Color(hex: "FFEDDE"))
-                            .frame(width: 239, height: 239)
-                        
-                        Circle()
-                            .fill(Color("orange_01"))
-                            .frame(width: 141, height: 141)
-                        
-                        HStack(spacing: 6) {
-                            Image(systemName: "shareplay")
-                                .font(.system(size: 22, weight: .regular))
-                            Text("SharePlay")
-                                .font(.system(size: 20, weight: .regular))
-                        }
-                        .foregroundColor(Color("gray_01"))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(RoundedRectangle(cornerRadius: 10.11).fill(Color(hex: "1C231E")))
-                        .overlay(
-                            Image(systemName: "hand.tap.fill")
-                                .font(.system(size: 32))
-                                .foregroundColor(Color("orange_04"))
-                                .offset(x: 72, y: 25)
-                        )
-                    }
-                } else if case .centerImage(let imageName) = page.contentType {
-                    Image(imageName)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 239)
-                        .overlay(
-                            Image(systemName: "hand.tap.fill")
-                                .font(.system(size: 32))
-                                .foregroundColor(Color("orange_04"))
-                                .offset(x:69, y:105 )
-                        )
+                    sharePlayCircle
+                    
+                } else if case .centerImage = page.contentType {
+                    onboardingFriend
                 }
                 
                 Spacer(minLength: 10)
@@ -150,14 +158,7 @@ struct OnboardingCardRow: View {
                 
             case .onlyText:
                 // 1. 대제목
-                Text(page.title)
-                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 24))
-                    .foregroundColor(Color("gray_11"))
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(4)
-                    .padding(.top, 46)
-                    .fixedSize(horizontal: false, vertical: true)
-                
+                headTitle
                 Spacer(minLength: 10)
                 
                 // 2. 설명 상단 문구

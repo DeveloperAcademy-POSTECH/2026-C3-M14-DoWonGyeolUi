@@ -10,7 +10,7 @@ import SwiftUI
 // 각 페이지의 중앙에 들어갈 독특한 컴포넌트 형태를 정의합니다.
 enum OnboardingContentType {
     case sharePlayIcon   // 1페이지: SharePlay 원형 아이콘 + 손가락
-    case centerImage(named: String) // 2페이지: 커스텀 이미지 + 손가락 위치
+    case centerImage // 2페이지: 커스텀 이미지 + 손가락 위치
     case onlyText        // 3페이지: 이미지 없이 텍스트 중심
 }
 
@@ -39,7 +39,7 @@ struct OnboardingData {
         // [2페이지 데이터]
         OnboardingPageData(
             title: "함께할 친구\n초대하기",
-            contentType: .centerImage(named: "onboarding_friend"),
+            contentType: .centerImage,
             descriptionTop: "함께할 친구를 모두 선택 후",
             descriptionHighlight: "[Facetime]",
             descriptionBottom: " 버튼을 눌러주세요."
@@ -49,7 +49,7 @@ struct OnboardingData {
         OnboardingPageData(
             title: "게임 접속하기",
             contentType: .onlyText,
-            descriptionTop: "전화를 연결 후\nFaecTime 화면에 팝업이 뜨면",
+            descriptionTop: "전화를 연결 후\nFaceTime 화면에 팝업이 뜨면",
             descriptionHighlight: "[시작]",
             descriptionBottom: " 버튼을 눌러 접속해주세요."
         )
