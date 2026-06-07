@@ -6,11 +6,16 @@
 //
 //  BGM 재생 관리 파일
 import AVFoundation
+import SwiftUI
 
-class SoundManager {
+@Observable
+final class SoundManager {
     
     // 앱 전체에서 하나의 인스턴스만 공유해서 사용하기 위한 싱글톤 패턴
     static let instance = SoundManager()
+    
+    // 음소거 여부를 판단하는 bool 변수
+    var isMuted = false
     
     // 오디오 플레이어 객체 (소리 재생하는 역할)
     var player: AVAudioPlayer?
@@ -18,12 +23,33 @@ class SoundManager {
     private var lastPlayedName: String? // 음원 이름
     private var lastPlayedExt: String? // 음원 확장자
     private var lastPlayedLoop: Bool = false // 음원 반복 여부
-    private var isMuted = false // 음소거 여부
+    
+    private init() {
+        configureAudioSession() // 오디오 세션을 한번만 설정
+    }
+    
+    private func configureAudioSession() {
+        
+        do {
+            let session = AVAudioSession.sharedInstance()
+            
+            try session.setCategory(
+                .playAndRecord,
+                mode: .default,
+                options: [.mixWithOthers]
+            )
+            
+            try session.setActive(true)
+            
+        } catch {
+            print(error)
+        }
+    }
     
     // 음소거 토글 함수 (누르면 음소거되는 기능)
     func toggleMute() {
         isMuted.toggle()
-
+        
         if isMuted {
             player?.stop()
         } else {
