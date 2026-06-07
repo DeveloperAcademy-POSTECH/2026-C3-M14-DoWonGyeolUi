@@ -134,6 +134,7 @@ struct ScoreView: View {
     
     var onRestartGame: () -> Void
     var onExitToLobby: () -> Void
+    var onExitToMain: () -> Void
     
     var splitRatio: CGFloat {
         if !viewModel.isRevealed { return 0.5 }
@@ -222,7 +223,7 @@ struct ScoreView: View {
                     HStack {
                         Spacer()
                         Button(action: {
-                            viewModel.dismissSequence { onExitToLobby() }
+                            viewModel.dismissSequence { onExitToMain() }
                         }) {
                             ZStack {
                                 Circle().fill(Color.bgAsset).frame(width: 42, height: 42)
@@ -287,7 +288,8 @@ struct ScoreView: View {
     ScoreView(
         viewModel: ScoreViewModel(red: 11, blue: 5),
         onRestartGame: {},
-        onExitToLobby: {}
+        onExitToLobby: {},
+        onExitToMain: {}
     )
 }
 
@@ -295,7 +297,8 @@ struct ScoreView: View {
     ScoreView(
         viewModel: ScoreViewModel(red: 6, blue: 10),
         onRestartGame: {},
-        onExitToLobby: {}
+        onExitToLobby: {},
+        onExitToMain: {}
     )
 }
 
@@ -303,6 +306,7 @@ struct ScoreView: View {
     ScoreView(
         viewModel: ScoreViewModel(red: 8, blue: 8),
         onRestartGame: {},
-        onExitToLobby: {}
+        onExitToLobby: {},
+        onExitToMain: {}
     )
 }

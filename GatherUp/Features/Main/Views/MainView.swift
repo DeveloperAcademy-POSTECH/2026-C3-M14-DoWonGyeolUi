@@ -8,6 +8,9 @@
 import SwiftUI
 import GroupActivities
 
+
+
+
 struct MainView: View {
     @StateObject private var lobbyVM = LobbyViewModel()
     @State private var showSheet = false
