@@ -135,6 +135,12 @@ struct OnboardingCardRow: View {
             .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
             .foregroundColor(Color("orange_05"))
     }
+    func highliteTextAndbodyText(_ highligt: String, _ body: String) -> some View {
+        HStack(spacing: 0) {
+            highliteText(highligt)
+            bodyText(body)
+        }
+    }
     
     var body: some View {
         VStack(spacing: 0) {
@@ -159,7 +165,7 @@ struct OnboardingCardRow: View {
                     bodyText(page.descriptionTop)
                     
                     HStack(spacing: 0) {
-                        highliteText(page.descriptionHighlight)
+                        highliteText(page.highliteText)
                         bodyText(page.descriptionBottom)
                     }
                 }
@@ -173,13 +179,8 @@ struct OnboardingCardRow: View {
                 
                 // 2. 설명 상단 문구
                 VStack(spacing: 4) {
-                    bodyText("전화를 연결 후")
-                    bodyText("FaceTime 화면에 팝업이 뜨면")
-                    
-                    HStack(spacing: 0) {
-                        highliteText(page.descriptionHighlight)
-                        bodyText(page.descriptionBottom)
-                    }
+                    bodyText(page.descriptionTop)
+                    highliteTextAndbodyText(page.highliteText, page.descriptionBottom)
                 }
                 .multilineTextAlignment(.center)
                 
@@ -193,7 +194,7 @@ struct OnboardingCardRow: View {
                 // 4. 설명 하단 문구
                 VStack(spacing: 4) {
                     HStack(spacing: 0) {
-                        highliteText("[시작]")
+                        highliteText(page.highliteText)
                         bodyText(" 버튼을 누르면")
                     }
                     
