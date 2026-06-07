@@ -103,6 +103,7 @@ class LobbyViewModel: ObservableObject {
                 continue
             }
             
+            
             var isPlaced = false
             // 중앙에 위치한 타일 주변부터 촘촘하게 탐색 시작
             var currentRadius: CGFloat = minDistance
