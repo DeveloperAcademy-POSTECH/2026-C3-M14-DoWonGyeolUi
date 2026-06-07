@@ -41,7 +41,6 @@ struct LobbyNicknameView: View {
                     Text("닉네임을 입력해주세요")
                         .font(.custom("TmoneyRoundWind-ExtraBold", size: 10))
                         .foregroundColor(Color("red_05"))
-                        .opacity(nicknameVM.showEmptyNameError ? 1.0 : 0.0)
                 }
             }
             
