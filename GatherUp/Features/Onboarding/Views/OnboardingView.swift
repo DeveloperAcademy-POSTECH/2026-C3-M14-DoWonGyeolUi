@@ -107,7 +107,7 @@ struct OnboardingCardRow: View {
             )
         }
     }
-    var onboardingFriend: some View {
+    var onboardingFriendImage: some View {
         Image("onboarding_friend")
             .resizable()
             .scaledToFit()
@@ -118,6 +118,22 @@ struct OnboardingCardRow: View {
                     .foregroundColor(Color("orange_04"))
                     .offset(x:69, y:105 )
             )
+    }
+    var onboardingStartImage: some View {
+        Image("onboarding_start")
+            .resizable()
+            .scaledToFit()
+            .padding(.horizontal, 40.5)
+    }
+    func bodyText(_ text: String) -> some View {
+        Text(text)
+            .font(.custom("TmoneyRoundWind-Regular", size: 18))
+            .foregroundColor(Color(hex:"282828"))
+    }
+    func highliteText(_ text: String) -> some View {
+        Text(text)
+            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+            .foregroundColor(Color("orange_05"))
     }
     
     var body: some View {
@@ -133,24 +149,18 @@ struct OnboardingCardRow: View {
                     sharePlayCircle
                     
                 } else if case .centerImage = page.contentType {
-                    onboardingFriend
+                    onboardingFriendImage
                 }
                 
                 Spacer(minLength: 10)
                 
                 // 3. 공통 하단 설명 문구
                 VStack(spacing: 4) {
-                    Text(page.descriptionTop)
-                        .font(.custom("TmoneyRoundWind-Regular", size: 18))
-                        .foregroundColor(Color(hex:"282828"))
+                    bodyText(page.descriptionTop)
                     
                     HStack(spacing: 0) {
-                        Text(page.descriptionHighlight)
-                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                            .foregroundColor(Color("orange_05"))
-                        Text(page.descriptionBottom)
-                            .font(.custom("TmoneyRoundWind-Regular", size: 18))
-                            .foregroundColor(Color(hex:"282828"))
+                        highliteText(page.descriptionHighlight)
+                        bodyText(page.descriptionBottom)
                     }
                 }
                 .multilineTextAlignment(.center)
@@ -163,21 +173,12 @@ struct OnboardingCardRow: View {
                 
                 // 2. 설명 상단 문구
                 VStack(spacing: 4) {
-                    Text("전화를 연결 후")
-                        .font(.custom("TmoneyRoundWind-Regular", size: 18))
-                        .foregroundColor(Color(hex:"282828"))
-                    
-                    Text("FaceTime 화면에 팝업이 뜨면")
-                        .font(.custom("TmoneyRoundWind-Regular", size: 18))
-                        .foregroundColor(Color(hex:"282828"))
+                    bodyText("전화를 연결 후")
+                    bodyText("FaceTime 화면에 팝업이 뜨면")
                     
                     HStack(spacing: 0) {
-                        Text(page.descriptionHighlight)
-                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                            .foregroundColor(Color("orange_05"))
-                        Text(page.descriptionBottom)
-                            .font(.custom("TmoneyRoundWind-Regular", size: 18))
-                            .foregroundColor(Color(hex:"282828"))
+                        highliteText(page.descriptionHighlight)
+                        bodyText(page.descriptionBottom)
                     }
                 }
                 .multilineTextAlignment(.center)
@@ -185,27 +186,18 @@ struct OnboardingCardRow: View {
                 Spacer(minLength: 10)
                 
                 // 3. 중앙 이미지
-                Image("onboarding_start")
-                    .resizable()
-                    .scaledToFit()
-                    .padding(.horizontal, 40.5)
                 
+                onboardingStartImage
                 Spacer(minLength: 10)
                 
                 // 4. 설명 하단 문구
                 VStack(spacing: 4) {
                     HStack(spacing: 0) {
-                        Text("[시작]")
-                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                            .foregroundColor(Color("orange_05"))
-                        Text(" 버튼을 누르면")
-                            .font(.custom("TmoneyRoundWind-Regular", size: 18))
-                            .foregroundColor(Color(hex:"282828"))
+                        highliteText("[시작]")
+                        bodyText(" 버튼을 누르면")
                     }
                     
-                    Text("대기실로 바로 입장합니다\n\n이제 게임을 함께 즐겨보세요!")
-                        .font(.custom("TmoneyRoundWind-Regular", size: 18))
-                        .foregroundColor(Color(hex:"282828"))
+                    bodyText("대기실로 바로 입장합니다\n\n이제 게임을 함께 즐겨보세요!")
                 }
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 62)
