@@ -18,11 +18,6 @@ struct LobbySpectator: Codable {
     let id: UUID
 }
 
-struct allParticipant: Codable {
-    var players: [LobbyPlayer]?
-    var spectators: [LobbySpectator]?
-}
-
 enum TeamState: String, Codable {
     
     case red
@@ -74,7 +69,7 @@ extension LobbyState {
     
     //로비에 유저가 들어왔을 때 자동으로 슬롯에 배정하는 함수.
     mutating func addPlayer(_ player: LobbyPlayer) {
-        // 해당 플레이어가 이미 슬롯에 들어와 있나?
+     
         guard !slots.contains(where :{ slot in slot.player?.id == player.id})
         else {return}
         guard !isFull
