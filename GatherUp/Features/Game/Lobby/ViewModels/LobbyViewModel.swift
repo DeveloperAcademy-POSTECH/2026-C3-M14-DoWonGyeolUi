@@ -30,14 +30,7 @@ class LobbyViewModel: ObservableObject {
     // 타일 배열을 생성할 유저를 구분하기 위한 Bool값. triggerGameStart()시 지정됨.
     @Published var isHost = false
     
-    var isPlayer: Bool {
-        guard let session = manager.currentSession else {return false}
-        let myID = session.localParticipant.id
-        
-        return lobbyState.slots.contains { slot in
-            slot.player?.id == myID
-        }
-    }
+ 
     
     //로비 기본 상태
     @Published var lobbyState: LobbyState = .initial
