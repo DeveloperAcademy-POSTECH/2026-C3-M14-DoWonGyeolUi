@@ -7,14 +7,14 @@
 
 import SwiftUI
 
-// 각 페이지의 중앙에 들어갈 독특한 컴포넌트 형태를 정의합니다.
+// 각 페이지의 중앙에 들어갈 컴포넌트 형태
 enum OnboardingContentType {
     case sharePlayIcon   // 1페이지: SharePlay 원형 아이콘 + 손가락
     case centerImage // 2페이지: 커스텀 이미지 + 손가락 위치
     case onlyText        // 3페이지: 이미지 없이 텍스트 중심
 }
 
-// 온보딩 한 페이지에 들어갈 데이터 규격입니다.
+// 온보딩 한 페이지에 들어갈 데이터 규격
 struct OnboardingPageData: Identifiable {
     let id = UUID()
     let title: String

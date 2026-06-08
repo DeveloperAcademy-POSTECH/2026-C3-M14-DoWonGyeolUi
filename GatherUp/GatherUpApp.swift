@@ -9,6 +9,9 @@ import SwiftUI
 
 @main
 struct GatherUpApp: App {
+    @UIApplicationDelegateAdaptor(AppOrientationDelegate.self)
+    var appDelegate
+    
     var body: some Scene {
         WindowGroup {
             RootView()

@@ -108,8 +108,9 @@ struct IntroView: View {
                 }
             }
             .onAppear {
+                SoundManager.instance.pauseSound()
+
                 guard !hasStarted else { return }
-                
                 hasStarted = true
                 
                 if isHost {
