@@ -25,7 +25,7 @@ struct MainView: View {
         NavigationStack {
             ZStack {
                 
-
+                
                 Image("MainPageBG")
                     .resizable()
                     .scaledToFill()
