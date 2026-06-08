@@ -23,13 +23,13 @@ class IntroViewModel: ObservableObject {
     }
     // 인트로 시퀀스 시작
     func startSequence() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { // TODO: 3.0으로 다시 변경
             withAnimation(.easeInOut(duration: 0.5)) {
                 self.currentPhase = .rules
             }
         }
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 9.0) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { // TODO: 9.0으로 다시 변경
             withAnimation(.easeInOut(duration: 0.5)) {
                 self.currentPhase = .countdown
             }
@@ -52,7 +52,7 @@ class IntroViewModel: ObservableObject {
             withAnimation(.easeInOut(duration: 0.5)) { self.currentPhase = .finished }
         }
         
-        tileCancellable = Timer.publish(every: 0.125, on: .main, in: .common)
+        tileCancellable = Timer.publish(every: 0.03, on: .main, in: .common) // TODO: 0.125로 다시 변경
             .autoconnect()
             .sink { [weak self] _ in
                 guard let self = self else { return }
@@ -68,6 +68,8 @@ class IntroViewModel: ObservableObject {
     
     // 카운트다운 상태 초기화 및 재시작 (공유 타일 데이터의 고유 식별자 보존을 위한 자체 생성 로직 제외)
     func restartCountdown() {
+        
+        SoundManager.instance.pauseSound()
         tileCancellable?.cancel()
         visibleTileCount = 0
         countdownText = "3"

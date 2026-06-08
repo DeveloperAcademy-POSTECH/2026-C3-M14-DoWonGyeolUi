@@ -16,20 +16,16 @@ struct OnboardingView: View {
         // 모든 요소를 최상단(0,0) 기준으로 아래로 순서대로 쌓아 내립니다.
         ZStack(alignment: .top) {
             
-            // [배경 고정] 드래그해도 움직이지 않는 정적 배경
-            Image("onboarding_background")
-                .resizable()
-                .scaledToFill()
+            // opacity 설정해서 비치게 만들기
+            Color.black.opacity(0.4)
                 .ignoresSafeArea()
             
-            // [전체 레이아웃 기둥] 하나의 VStack으로 위에서부터 순서대로 배치하여 꼬임 방지
             VStack(spacing: 0) {
                 
-                // 1. 최상단에서 카드 시작점까지의 거리 (169px)
+                // 최상단에서 카드 시작점까지의 거리
                 Color.clear
                     .frame(height: 169)
                 
-                // [통합 탭뷰] 카드가 겉도는 문제를 해결하기 위해 TabView 자체 높이를 카드 높이(498px)로 고정!
                 TabView(selection: $onboardingVM.currentPage) {
                     ForEach(0..<OnboardingData.pages.count, id: \.self) { index in
                         OnboardingCardRow(page: OnboardingData.pages[index])
@@ -37,15 +33,15 @@ struct OnboardingView: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                .frame(height: 498) // 핵심: TabView가 카드를 중앙으로 끌어내리지 못하도록 틀을 제한합니다.
+                .frame(height: 498)
                 
-                // 점 인디케이터 (카드 바로 밑 간격 정확히 15px)
+                // 인디케이터
                 DotIndicator(currentPage: onboardingVM.currentPage, totalPageCount: OnboardingData.pages.count)
                     .padding(.top, 15)
                 
-                // 인디케이터와 다음 버튼 사이 간격 정확히 75px 고정
+                // 인디케이터와 다음 버튼 사이 간격
                 Spacer()
-                    .frame(height: 75)
+                    .frame(height: 70)
                 
                 // 다음 버튼
                 OnboardingNextButton(title: onboardingVM.buttonTitle) {
@@ -61,12 +57,15 @@ struct OnboardingView: View {
                 // 최하단 남은 절대 여백 (56px) 자동 유지용 Spacer
                 Spacer()
             }
-            .ignoresSafeArea(.all) // 노치 무시하고 최상단부터 계산 시작
+            .ignoresSafeArea(.all)
+        }
+        .onAppear {
+            onboardingVM.reset()
         }
     }
 }
 
-// 재사용되는 온보딩 카드 뷰
+// 온보딩 카드 뷰 (재사용 가능)
 struct OnboardingCardRow: View {
     let page: OnboardingPageData
     
@@ -74,7 +73,8 @@ struct OnboardingCardRow: View {
         VStack(spacing: 0) {
             switch page.contentType {
             case .sharePlayIcon, .centerImage:
-                // 1. 공통 대제목
+                
+                // 공통 대제목
                 Text(page.title)
                     .font(.custom("TmoneyRoundWind-ExtraBold", size: 24))
                     .foregroundColor(Color("gray_11"))
@@ -85,7 +85,7 @@ struct OnboardingCardRow: View {
                 
                 Spacer(minLength: 10)
                 
-                // 2. 중앙 콘텐츠 구역
+                // 중앙 콘텐츠 구역
                 if case .sharePlayIcon = page.contentType {
                     ZStack {
                         Circle()
@@ -128,7 +128,7 @@ struct OnboardingCardRow: View {
                 
                 Spacer(minLength: 10)
                 
-                // 3. 공통 하단 설명 문구
+                // 공통 하단 설명 문구
                 VStack(spacing: 4) {
                     Text(page.descriptionTop)
                         .font(.custom("TmoneyRoundWind-Regular", size: 18))
@@ -188,6 +188,7 @@ struct OnboardingCardRow: View {
                     .padding(.horizontal, 40.5)
                 
                 Spacer(minLength: 10)
+                
                 
                 // 4. 설명 하단 문구
                 VStack(spacing: 4) {

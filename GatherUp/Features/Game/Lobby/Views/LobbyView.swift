@@ -13,6 +13,9 @@ import SwiftUI
 struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
     
+    // 음소거 여부를 불러오기 위한 상태 변수
+    @State private var soundManager = SoundManager.instance
+    
     var body: some View {
         
         ZStack {
@@ -123,6 +126,12 @@ struct LobbyView: View {
         }
         .onAppear {
             OrientationManager.supportedOrientations = .landscapeRight
+    
+            SoundManager.instance.playSound (
+                name: "LobbyBGM",
+                ext: "mp3",
+                loop: true
+            )
             
             if #available(iOS 16.0, *) {
                 if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
@@ -151,11 +160,13 @@ private extension LobbyView{
             }
             Spacer()
             
-            CircleIconButton(systemName: "speaker.wave.2.fill"){
-                print("Mute tapped")
+            CircleIconButton(
+                systemName: soundManager.isMuted
+                ? "speaker.slash.fill"
+                : "speaker.wave.2.fill"
+            ) {
+                soundManager.toggleMute()
             }
-            //누를 시 음소거로 바뀌도록 수정해야함 "speaker.slash.fill"
-            //speaker.wave.2.fill
         }
         .padding(.horizontal, 60)//48, 56 중에 고민 이 나으려나
         .padding(.top)
