@@ -165,7 +165,7 @@ struct OnboardingCardRow: View {
                     bodyText(page.descriptionTop)
                     
                     HStack(spacing: 0) {
-                        highliteText(page.highliteText)
+                        highliteText(page.highlightText)
                         bodyText(page.descriptionBottom)
                     }
                 }
@@ -180,7 +180,7 @@ struct OnboardingCardRow: View {
                 // 2. 설명 상단 문구
                 VStack(spacing: 4) {
                     bodyText(page.descriptionTop)
-                    highliteTextAndbodyText(page.highliteText, page.descriptionBottom)
+                    highliteTextAndbodyText(page.highlightText, page.descriptionBottom)
                 }
                 .multilineTextAlignment(.center)
                 
@@ -194,7 +194,7 @@ struct OnboardingCardRow: View {
                 
                 // 4. 설명 하단 문구
                 VStack(spacing: 4) {
-                    highliteTextAndbodyText(page.highliteText, "버튼을 누르면")
+                    highliteTextAndbodyText(page.highlightText, "버튼을 누르면")
                     bodyText("대기실로 바로 입장합니다.")
                         .padding(.bottom, 20)
                     bodyText("이제 게임을 함께 즐겨보세요!")

@@ -20,7 +20,7 @@ struct OnboardingPageData: Identifiable {
     let title: String
     let contentType: OnboardingContentType
     let descriptionTop: String
-    let highliteText: String
+    let highlightText: String
     let descriptionBottom: String
 }
 
@@ -32,7 +32,7 @@ struct OnboardingData {
             title: "SharePlay\n시작하기",
             contentType: .sharePlayIcon,
             descriptionTop: "메인 페이지 하단에서",
-            highliteText: "[SharePlay]",
+            highlightText: "[SharePlay]",
             descriptionBottom: " 버튼을 눌러주세요."
         ),
         
@@ -41,7 +41,7 @@ struct OnboardingData {
             title: "함께할 친구\n초대하기",
             contentType: .centerImage,
             descriptionTop: "함께할 친구를 모두 선택 후",
-            highliteText: "[Facetime]",
+            highlightText: "[Facetime]",
             descriptionBottom: " 버튼을 눌러주세요."
         ),
         
@@ -50,7 +50,7 @@ struct OnboardingData {
             title: "게임 접속하기",
             contentType: .onlyText,
             descriptionTop: "전화를 연결 후\nFaceTime 화면에 팝업이 뜨면",
-            highliteText: "[시작]",
+            highlightText: "[시작]",
             descriptionBottom: " 버튼을 눌러 접속해주세요."
         )
     ]
