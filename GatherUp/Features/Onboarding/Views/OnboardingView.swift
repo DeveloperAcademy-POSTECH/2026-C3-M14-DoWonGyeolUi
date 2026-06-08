@@ -59,6 +59,9 @@ struct OnboardingView: View {
             }
             .ignoresSafeArea(.all)
         }
+        .onAppear {
+            onboardingVM.reset()
+        }
     }
 }
 
