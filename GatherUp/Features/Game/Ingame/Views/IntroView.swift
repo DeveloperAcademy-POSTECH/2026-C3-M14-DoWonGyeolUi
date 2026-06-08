@@ -108,6 +108,9 @@ struct IntroView: View {
                 }
             }
             .onAppear {
+                
+                OrientationManager.supportedOrientations = .landscapeRight
+                
                 guard !hasStarted else { return }
                 
                 hasStarted = true

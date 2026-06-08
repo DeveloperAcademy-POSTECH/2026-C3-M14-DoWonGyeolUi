@@ -140,6 +140,8 @@ struct GameView: View {
                 }
             }
             .onAppear {
+                OrientationManager.supportedOrientations = .landscapeRight
+                
                 if geo.size.width > geo.size.height && viewModel.tiles.isEmpty {
                     viewModel.startGame(gameTiles: gameTiles)
                 }
