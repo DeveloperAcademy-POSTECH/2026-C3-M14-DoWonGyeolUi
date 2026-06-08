@@ -97,6 +97,10 @@ final class SoundManager {
             print("사운드 설정 오류:", error)
         }
     }
+    
+    func pauseSound() {
+        player?.stop()
+    }
 }
 
 
