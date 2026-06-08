@@ -108,6 +108,9 @@ struct IntroView: View {
                 }
             }
             .onAppear {
+                
+                // 게임 화면으로 진입하면 음악 정지
+                SoundManager.instance.pauseSound()
                 guard !hasStarted else { return }
                 
                 hasStarted = true
