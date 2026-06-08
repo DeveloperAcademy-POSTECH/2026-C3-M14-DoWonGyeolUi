@@ -7,8 +7,8 @@ import GroupActivities
 class GameViewModel: ObservableObject {
     
     @Published var tiles: [GameTile] = []
-    @Published var timeRemaining: Double = 30.0
-    let totalTime: Double = 30.0
+    @Published var timeRemaining: Double = 3.0 // TODO: 다시 30초로 변경해야함
+    let totalTime: Double = 3.0 // TODO: 다시 30초로 변경해야함
     private var timerSubscription: AnyCancellable?
     private var cancellable = Set<AnyCancellable>()
     @Published var isGameOver: Bool = false
@@ -47,7 +47,7 @@ class GameViewModel: ObservableObject {
                 
                 self.restartTiles = tiles
                 self.isGameOver = false
-                self.timeRemaining = 30.0
+                self.timeRemaining = 3.0 // TODO: 다시 30초로 변경해야함
             }
             .store(in: &cancellable)
     }

@@ -219,19 +219,19 @@ struct ScoreView: View {
                             Spacer()
                             Button(action: { viewModel.dismissSequence { onExitToLobby() } }) {
                                 HStack(spacing: 8) { Image(systemName: "person.3.fill"); Text("대기실") }
-                                .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                                .foregroundColor(Color(hex: "8B6B4A"))
-                                .frame(width: 125, height: 48)
-                                .background(Color.bgAsset)
-                                .cornerRadius(16)
+                                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                                    .foregroundColor(Color(hex: "8B6B4A"))
+                                    .frame(width: 125, height: 48)
+                                    .background(Color.bgAsset)
+                                    .cornerRadius(16)
                             }
                             Button(action: { viewModel.dismissSequence { onRestartGame() } }) {
                                 HStack(spacing: 8) { Image(systemName: "arrow.counterclockwise"); Text("다시하기") }
-                                .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                                .foregroundColor(.white)
-                                .frame(width: 125, height: 48)
-                                .background(Color.timerText)
-                                .cornerRadius(16)
+                                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                                    .foregroundColor(.white)
+                                    .frame(width: 125, height: 48)
+                                    .background(Color.timerText)
+                                    .cornerRadius(16)
                             }
                         }
                         .padding(.bottom, 16)
@@ -240,6 +240,9 @@ struct ScoreView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
+        }
+        .onAppear {
+            SoundManager.instance.pauseSound()
         }
     }
 }
