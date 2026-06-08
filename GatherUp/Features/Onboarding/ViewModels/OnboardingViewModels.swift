@@ -32,8 +32,11 @@ final class OnboardingViewModel: ObservableObject {
             return false
         }
     }
+    
+    func reset() {
+        currentPage = 0
+    }
 }
-
 
 
 

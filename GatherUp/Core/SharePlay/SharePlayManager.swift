@@ -14,31 +14,31 @@ import Foundation
 @MainActor
 class SharePlayManager: ObservableObject {
     
-    // Singleton 패턴으로 인스턴스를 단 하나만 생성하여 앱 전체에서 동일한 세션 상태를 공유
-    static let shared = SharePlayManager()
-    
-    // 현재 활성화된 SharePlay 세션을 저장하는 변수
-    // 앱 전역에서 동일 세션을 참조하기 위한 단일 상태
-    @Published var currentSession: GroupSession<GatherUpActivity>?
-    
-    // SharePlay 세션이 실제로 “참여 완료 상태”인지 나타내는 flag
-    // UI 전환 (로비 진입 등)에 사용됨
-    @Published var isSessionJoined = false
-    
-    // Combine 기반 세션 상태 구독을 관리하기 위한 저장소
-    // 여러 session.$state 구독을 해제하지 않고 유지하기 위해 필요
-    private var cancellables = Set<AnyCancellable>()
-    
-    // SharePlay 시스템이 생성하는 모든 GroupActivity 세션을 지속적으로 감지하는 루프
-    // 앱 실행 중 들어오는 SharePlay 세션을 자동으로 수신 (Task 블록으로 UI 로드와 세션 감지를 동시에 수행)
-    private init() {
-        Task {
-            for await session in GatherUpActivity.sessions() {
-                
-                // 현재 활성 세션 저장 (앱 전역에서 참조 가능하도록 유지)
-                self.currentSession = session
-                
-                // 세션 상태 변화(state)를 실시간으로 구독 - joined / invalidated 등 시스템 레벨 상태 변화를 감지하기 위함
+      // Singleton 패턴으로 인스턴스를 단 하나만 생성하여 앱 전체에서 동일한 세션 상태를 공유
+      static let shared = SharePlayManager()
+      
+      // 현재 활성화된 SharePlay 세션을 저장하는 변수
+      // 앱 전역에서 동일 세션을 참조하기 위한 단일 상태
+      @Published var currentSession: GroupSession<GatherUpActivity>?
+      
+      // SharePlay 세션이 실제로 “참여 완료 상태”인지 나타내는 flag
+      // UI 전환 (로비 진입 등)에 사용됨
+      @Published var isSessionJoined = false
+      
+      // Combine 기반 세션 상태 구독을 관리하기 위한 저장소
+      // 여러 session.$state 구독을 해제하지 않고 유지하기 위해 필요
+      private var cancellables = Set<AnyCancellable>()
+      
+      // SharePlay 시스템이 생성하는 모든 GroupActivity 세션을 지속적으로 감지하는 루프
+      // 앱 실행 중 들어오는 SharePlay 세션을 자동으로 수신 (Task 블록으로 UI 로드와 세션 감지를 동시에 수행)
+      private init() {
+          Task {
+              for await session in GatherUpActivity.sessions() {
+                  
+                  // 현재 활성 세션 저장 (앱 전역에서 참조 가능하도록 유지)
+                  self.currentSession = session
+                  
+                  // 세션 상태 변화(state)를 실시간으로 구독 - joined / invalidated 등 시스템 레벨 상태 변화를 감지하기 위함
                 session.$state
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] state in

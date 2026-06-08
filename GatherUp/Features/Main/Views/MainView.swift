@@ -15,15 +15,16 @@ struct MainView: View {
     // SharePlay Sheet 보여줄지 여부
     @State private var showSharePlaySheet = false
     
+    // 메인 화면에서 온보딩을 띄울지 여부
+    @State private var isOnboardingPresented = true
+    
     // 음소거 여부 불러오기 위한 상태 변수
     @State private var soundManager = SoundManager.instance
-    
-    // RootView로부터 showOnboarding 변수 바인딩
-    @Binding var showOnboarding: Bool
     
     var body: some View {
         NavigationStack {
             ZStack {
+                
 
                 Image("MainPageBG")
                     .resizable()
@@ -40,7 +41,7 @@ struct MainView: View {
                             
                             // 온보딩 보여주는 버튼
                             Button {
-                                showOnboarding = true
+                                isOnboardingPresented = true
                             } label: {
                                 Image(systemName: "questionmark")
                                     .font(.system(size: 20))
@@ -117,6 +118,14 @@ struct MainView: View {
                 }
                 
                 .frame(maxHeight: .infinity)
+                
+                if isOnboardingPresented {
+                    OnboardingView {
+                        withAnimation {
+                            isOnboardingPresented = false
+                        }
+                    }
+                }
             }
             
             // LobbyView로 라우팅 (SharePlay 연결 완료 시)
@@ -132,6 +141,7 @@ struct MainView: View {
             .onChange(of: lobbyVM.isSessionActive) { _, isActive in
                 if isActive {
                     showSharePlaySheet = false
+                    isOnboardingPresented = false
                 }
             }
             
@@ -140,5 +150,5 @@ struct MainView: View {
 }
 
 #Preview {
-    MainView(showOnboarding: .constant(false))
+    MainView()
 }

@@ -126,7 +126,7 @@ struct LobbyView: View {
         }
         // 대기실 진입 시 시스템 화면을 90도 회전
         .onAppear {
-            
+            print("🎮 LobbyView appeared")
             // 대기실 화면 등장하면 대기실 전용 BGM 재생
             SoundManager.instance.playSound (
                 name: "LobbyBGM",
