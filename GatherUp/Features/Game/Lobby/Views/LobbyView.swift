@@ -126,7 +126,7 @@ struct LobbyView: View {
         }
         .onAppear {
             OrientationManager.supportedOrientations = .landscapeRight
-    
+            
             SoundManager.instance.playSound (
                 name: "LobbyBGM",
                 ext: "mp3",
@@ -252,8 +252,7 @@ struct CircleIconButton: View{
 
 struct SlotView: View{
     let name: String
-    let teamColor: Color
-    let teamBG: Color
+    let team: TeamState
     let avatarBG: Color
     let avatarSize: CGFloat
     let nameSize: CGFloat
@@ -268,6 +267,12 @@ struct SlotView: View{
                     .frame(width: avatarSize, height: avatarSize)
                 
                 //캐릭터 이미지 삽입
+                if isOccupied {
+                    Image(team == .red ? "redProfile" : "blueProfile")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: avatarSize * 0.8)
+                }
             }
             
             Text(isOccupied ? name : "대기중")
@@ -305,8 +310,7 @@ struct LobbyTeamArea: View {
                 ForEach(slots){ slot in
                     SlotView(
                         name: slot.player?.nickname ?? "대기중",
-                        teamColor: teamColor,
-                        teamBG: teamBG,
+                        team: slot.team,
                         avatarBG: avatarBG,
                         avatarSize: avatarSize,
                         nameSize: nameSize,
@@ -338,8 +342,6 @@ extension Color{
     static let blueTeamBG = Color("blue_01")
     
     //static let teamBG = Color()
-    
-    
 }
 //MARK: - Preview
 #Preview(traits: .landscapeRight) {
