@@ -12,6 +12,8 @@ struct RootView: View {
     var body: some View {
         MainView()
         .onAppear {
+            OrientationManager.supportedOrientations = .portrait
+        
             SoundManager.instance.playSound(
                 name: "MainBGM",
                 ext: "mp3",

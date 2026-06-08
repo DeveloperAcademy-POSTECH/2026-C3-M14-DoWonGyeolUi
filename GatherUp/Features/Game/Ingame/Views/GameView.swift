@@ -140,7 +140,6 @@ struct GameView: View {
                 }
             }
             .onAppear {
-                OrientationManager.supportedOrientations = .landscapeRight
                 SoundManager.instance.playSound(
                     name: "GameBGM",
                     ext: "mp3",

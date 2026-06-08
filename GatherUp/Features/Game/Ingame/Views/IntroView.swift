@@ -108,8 +108,6 @@ struct IntroView: View {
                 }
             }
             .onAppear {
-            
-               OrientationManager.supportedOrientations = .landscapeRight
                 SoundManager.instance.pauseSound()
 
                 guard !hasStarted else { return }

@@ -21,3 +21,4 @@ final class AppOrientationDelegate: NSObject, UIApplicationDelegate {
 enum OrientationManager {
     static var supportedOrientations: UIInterfaceOrientationMask = .portrait
 }
+    
