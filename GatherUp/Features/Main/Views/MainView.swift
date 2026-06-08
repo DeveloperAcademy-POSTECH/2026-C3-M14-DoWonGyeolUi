@@ -4,20 +4,27 @@
 //
 //  Created by 채유성 on 5/30/26.
 //
+//  메인페이지 UI
 
 import SwiftUI
 import GroupActivities
 
-
-
-
 struct MainView: View {
     @StateObject private var lobbyVM = LobbyViewModel()
-    @State private var showSheet = false
+    
+    // SharePlay Sheet 보여줄지 여부
+    @State private var showSharePlaySheet = false
+    
+    // 메인 화면에서 온보딩을 띄울지 여부
+    @State private var isOnboardingPresented = true
+    
+    // 음소거 여부 불러오기 위한 상태 변수
+    @State private var soundManager = SoundManager.instance
     
     var body: some View {
         NavigationStack {
             ZStack {
+                
                 
                 Image("MainPageBG")
                     .resizable()
@@ -32,10 +39,11 @@ struct MainView: View {
                         
                         HStack(spacing: 14) {
                             
+                            // 온보딩 보여주는 버튼
                             Button {
-                                // TODO: 온보딩 열리게 하는 기능 넣기
+                                isOnboardingPresented = true
                             } label: {
-                                Image(systemName: "questionmark.circle")
+                                Image(systemName: "questionmark")
                                     .font(.system(size: 20))
                                     .foregroundColor(.black)
                                     .frame(width: 34, height: 34)
@@ -43,15 +51,20 @@ struct MainView: View {
                                     .clipShape(Circle())
                             }
                             
+                            // BGM 컨트롤 버튼 : 누르면 음소거 활성화/비활성화
                             Button {
-                                // TODO: 음소거 기능 넣기
+                                soundManager.toggleMute()
                             } label: {
-                                Image(systemName: "speaker.wave.2.fill")
-                                    .font(.system(size: 20))
-                                    .foregroundColor(.black)
-                                    .frame(width: 34, height: 34)
-                                    .background(Color.white)
-                                    .clipShape(Circle())
+                                Image(
+                                    systemName: soundManager.isMuted
+                                    ? "speaker.slash.fill"
+                                    : "speaker.wave.2.fill"
+                                )
+                                .font(.system(size: 20))
+                                .foregroundColor(.black)
+                                .frame(width: 34, height: 34)
+                                .background(Color.white)
+                                .clipShape(Circle())
                             }
                         }
                     }
@@ -82,7 +95,7 @@ struct MainView: View {
                         Task {
                             do {
                                 _ = try await GatherUpActivity().activate()
-                                showSheet = true
+                                showSharePlaySheet = true
                             } catch {
                                 print("SharePlay activation failed:", error)
                             }
@@ -103,7 +116,16 @@ struct MainView: View {
                     
                     Spacer()
                 }
+                
                 .frame(maxHeight: .infinity)
+                
+                if isOnboardingPresented {
+                    OnboardingView {
+                        withAnimation {
+                            isOnboardingPresented = false
+                        }
+                    }
+                }
             }
             
             // LobbyView로 라우팅 (SharePlay 연결 완료 시)
@@ -112,15 +134,17 @@ struct MainView: View {
             }
             
             // SharePlay 참여자 초대 UI
-            .sheet(isPresented: $showSheet) {
+            .sheet(isPresented: $showSharePlaySheet) {
                 ActivitySharingViewController(activity: GatherUpActivity())
             }
             
             .onChange(of: lobbyVM.isSessionActive) { _, isActive in
                 if isActive {
-                    showSheet = false
+                    showSharePlaySheet = false
+                    isOnboardingPresented = false
                 }
             }
+            
         }
     }
 }

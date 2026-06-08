@@ -140,6 +140,12 @@ struct GameView: View {
                 }
             }
             .onAppear {
+                SoundManager.instance.playSound(
+                    name: "GameBGM",
+                    ext: "mp3",
+                    loop: true
+                )
+                
                 if geo.size.width > geo.size.height && viewModel.tiles.isEmpty {
                     viewModel.startGame(gameTiles: gameTiles)
                 }

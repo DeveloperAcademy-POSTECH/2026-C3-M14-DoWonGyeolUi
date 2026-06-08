@@ -13,6 +13,9 @@ import SwiftUI
 struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
     
+    // 음소거 여부를 불러오기 위한 상태 변수
+    @State private var soundManager = SoundManager.instance
+    
     var body: some View {
         
         ZStack {
@@ -121,17 +124,26 @@ struct LobbyView: View {
                 }
             )
         }
-        // 대기실 진입 시 시스템 화면을 90도 회전
         .onAppear {
-            UIDevice.current.setValue(UIInterfaceOrientation.landscapeRight.rawValue, forKey: "orientation")
+            OrientationManager.supportedOrientations = .landscapeRight
+    
+            SoundManager.instance.playSound (
+                name: "LobbyBGM",
+                ext: "mp3",
+                loop: true
+            )
+            
             if #available(iOS 16.0, *) {
                 if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
                     let geometryUpdate = UIWindowScene.GeometryPreferences.iOS(interfaceOrientations: .landscapeRight)
                     windowScene.requestGeometryUpdate(geometryUpdate)
-                    //로비 입장 시 관전,플레이어 flow 구분.
-                    lobbyVM.handleLobbyEntry()
                 }
             }
+            
+            else { UIDevice.current.setValue(UIInterfaceOrientation.landscapeRight.rawValue, forKey: "orientation")
+            }
+            
+            lobbyVM.handleLobbyEntry()
         }
     }
 }
@@ -148,11 +160,13 @@ private extension LobbyView{
             }
             Spacer()
             
-            CircleIconButton(systemName: "speaker.wave.2.fill"){
-                print("Mute tapped")
+            CircleIconButton(
+                systemName: soundManager.isMuted
+                ? "speaker.slash.fill"
+                : "speaker.wave.2.fill"
+            ) {
+                soundManager.toggleMute()
             }
-            //누를 시 음소거로 바뀌도록 수정해야함 "speaker.slash.fill"
-            //speaker.wave.2.fill
         }
         .padding(.horizontal, 60)//48, 56 중에 고민 이 나으려나
         .padding(.top)

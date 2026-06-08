@@ -93,6 +93,7 @@ class LobbyViewModel: ObservableObject {
     
     // 방장이 게임 시작 버튼을 누를 때 호출하는 함수
     func sendGameStart() {
+        
         //시작 버튼을 누른 사용자를 임시 호스트로 지정.
         isHost = true
         //호스트는 즉시 인트로로 진입

@@ -1,5 +1,5 @@
 //
-//  Untitled.swift
+//  OnboardingViewModel.swift
 //  GatherUp
 //
 //  Created by Junbeom Kim on 5/29/26.
@@ -32,8 +32,11 @@ final class OnboardingViewModel: ObservableObject {
             return false
         }
     }
+    
+    func reset() {
+        currentPage = 0
+    }
 }
-
 
 
 

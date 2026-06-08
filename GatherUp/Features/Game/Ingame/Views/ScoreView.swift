@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 중앙 사선 배너 도형 및 교차점 곡률, 화면 밖 연장선 적용
+// 팀 구분을 위한 Bool 방식 (기존 스타일 유지)
 struct BannerShape: Shape {
     var splitRatio: CGFloat
     var isLeft: Bool
@@ -14,7 +14,7 @@ struct BannerShape: Shape {
         var path = Path()
         let offset: CGFloat = rect.height * 0.25
         let cornerRadius: CGFloat = 16
-        let extend: CGFloat = 200 // 스프링 애니메이션 튕김 현상 방지용 바깥쪽 연장 수치
+        let extend: CGFloat = 200
         
         if isLeft {
             let pTL = CGPoint(x: -extend, y: 0)
@@ -43,7 +43,6 @@ struct BannerShape: Shape {
     }
 }
 
-// 회전 애니메이션 룰렛 컴포넌트
 struct RouletteScore: View {
     let targetScore: Int
     let isSpinning: Bool
@@ -53,7 +52,6 @@ struct RouletteScore: View {
     init(targetScore: Int, isSpinning: Bool) {
         self.targetScore = targetScore
         self.isSpinning = isSpinning
-        
         var randoms = (0..<30).map { _ in Int.random(in: 0...16) }
         randoms.append(targetScore)
         self.digits = randoms
@@ -63,7 +61,7 @@ struct RouletteScore: View {
         GeometryReader { geo in
             VStack(spacing: 0) {
                 ForEach(0..<digits.count, id: \.self) { index in
-                    Text("\(digits[index])")
+                    Text(String(format: "%02d", digits[index]))
                         .font(.system(size: 90, weight: .black, design: .rounded))
                         .foregroundColor(.white)
                         .frame(width: geo.size.width, height: geo.size.height)
@@ -78,14 +76,14 @@ struct RouletteScore: View {
                 }
             }
         }
-        .frame(width: 110, height: 110)
+        .frame(width: 130, height: 110)
         .clipped()
     }
 }
 
-// 팀 프로필 및 점수 묶음 컴포넌트
 struct TeamScoreUI: View {
     let teamName: String
+    let imageName: String
     let score: Int
     let isSpinning: Bool
     let isLeft: Bool
@@ -96,118 +94,115 @@ struct TeamScoreUI: View {
             if isLeft {
                 profileSection
                 RouletteScore(targetScore: score, isSpinning: isSpinning)
+                    .opacity(isLoser ? 0.4 : 1.0)
             } else {
                 RouletteScore(targetScore: score, isSpinning: isSpinning)
+                    .opacity(isLoser ? 0.4 : 1.0)
                 profileSection
             }
         }
-        .opacity(isLoser ? 0.4 : 1.0)
     }
     
     var profileSection: some View {
         ZStack(alignment: .bottom) {
             Circle()
                 .fill(Color.white.opacity(0.8))
-                .frame(width: 80, height: 80)
+                .frame(width: 100, height: 100)
                 .overlay(
-                    Image(systemName: "person.fill")
-                        .font(.system(size: 40))
-                        .foregroundColor(.gray.opacity(0.5))
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 100, height: 100)
                 )
-            
             Text(teamName)
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(size: 18, weight: .bold))
                 .foregroundColor(isLeft ? .redTile : .blueTile)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 8)
                 .background(Color.white)
-                .cornerRadius(14)
-                .offset(y: 12)
+                .cornerRadius(16)
+                .offset(y: 16)
         }
-        .padding(.bottom, 12)
+        .padding(.bottom, 16)
     }
 }
 
-// 메인 스코어보드 뷰
 struct ScoreView: View {
     @StateObject var viewModel: ScoreViewModel
-    
     var onRestartGame: () -> Void
     var onExitToLobby: () -> Void
     var onExitToMain: () -> Void
     
     var splitRatio: CGFloat {
         if !viewModel.isRevealed { return 0.5 }
-        if viewModel.redScore > viewModel.blueScore { return 0.65 }
-        if viewModel.blueScore > viewModel.redScore { return 0.35 }
+        if viewModel.redScore > viewModel.blueScore { return 0.55 }
+        if viewModel.blueScore > viewModel.redScore { return 0.45 }
         return 0.5
+    }
+    
+    //빵빠레를 위한 이긴 팀 판별 (홍팀: true, 청팀: false, 무승부: nil)
+    var isRedWinning: Bool? {
+        if !viewModel.isRevealed { return nil }
+        if viewModel.redScore > viewModel.blueScore { return true }
+        if viewModel.blueScore > viewModel.redScore { return false }
+        return nil
     }
     
     var body: some View {
         ZStack {
-            // 디바이스 전체 화면 배경 및 배너 레이어
+            // 레이어 1: 배경 및 배너
             GeometryReader { geo in
                 let redWins = viewModel.redScore > viewModel.blueScore
                 let blueWins = viewModel.blueScore > viewModel.redScore
-                
-                let redHeight: CGFloat = (viewModel.isRevealed && redWins) ? 210 : 150
-                let blueHeight: CGFloat = (viewModel.isRevealed && blueWins) ? 210 : 150
-                
-                let redScale: CGFloat = (viewModel.isRevealed && redWins) ? 1.4 : 1.0
-                let blueScale: CGFloat = (viewModel.isRevealed && blueWins) ? 1.4 : 1.0
+                let isTie = viewModel.redScore == viewModel.blueScore
+                let redHeight: CGFloat = viewModel.isRevealed ? (redWins ? 210 : (isTie ? 180 : 150)) : 150
+                let blueHeight: CGFloat = viewModel.isRevealed ? (blueWins ? 210 : (isTie ? 180 : 150)) : 150
+                let redScale: CGFloat = viewModel.isRevealed ? (redWins ? 1.4 : (isTie ? 1.2 : 1.0)) : 1.0
+                let blueScale: CGFloat = viewModel.isRevealed ? (blueWins ? 1.4 : (isTie ? 1.2 : 1.0)) : 1.0
                 
                 ZStack {
                     Color.black.opacity(0.4)
-                    
                     ZStack {
-                        // 청팀 배너
+                        // 청팀
                         ZStack {
                             BannerShape(splitRatio: splitRatio, isLeft: false)
                                 .fill(Color.blueTile)
                                 .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 4)
-                            
-                            TeamScoreUI(
-                                teamName: "청팀",
-                                score: viewModel.blueScore,
-                                isSpinning: viewModel.isSpinning,
-                                isLeft: false,
-                                isLoser: viewModel.isRevealed && !blueWins && redWins
-                            )
-                            .scaleEffect(blueScale)
-                            .position(x: geo.size.width * splitRatio + geo.size.width * (1 - splitRatio) / 2, y: blueHeight / 2)
+                            TeamScoreUI(teamName: "청팀", imageName: "blueProfile", score: viewModel.blueScore, isSpinning: viewModel.isSpinning, isLeft: false, isLoser: viewModel.isRevealed && !blueWins && redWins)
+                                .scaleEffect(blueScale)
+                                .position(x: geo.size.width * splitRatio + geo.size.width * (1 - splitRatio) / 2, y: blueHeight / 2)
                         }
                         .frame(width: geo.size.width, height: blueHeight)
                         .offset(x: viewModel.isBannerEntered ? 0 : geo.size.width)
                         .zIndex(blueWins ? 1 : 0)
+                        .animation(.spring(response: 0.38, dampingFraction: 0.55), value: viewModel.isRevealed)
                         
-                        // 홍팀 배너
+                        // 홍팀
                         ZStack {
                             BannerShape(splitRatio: splitRatio, isLeft: true)
                                 .fill(Color.redTile)
                                 .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 4)
-                            
-                            TeamScoreUI(
-                                teamName: "홍팀",
-                                score: viewModel.redScore,
-                                isSpinning: viewModel.isSpinning,
-                                isLeft: true,
-                                isLoser: viewModel.isRevealed && !redWins && blueWins
-                            )
-                            .scaleEffect(redScale)
-                            .position(x: geo.size.width * (splitRatio / 2), y: redHeight / 2)
+                            TeamScoreUI(teamName: "홍팀", imageName: "redProfile", score: viewModel.redScore, isSpinning: viewModel.isSpinning, isLeft: true, isLoser: viewModel.isRevealed && !redWins && blueWins)
+                                .scaleEffect(redScale)
+                                .position(x: geo.size.width * (splitRatio / 2), y: redHeight / 2)
                         }
                         .frame(width: geo.size.width, height: redHeight)
                         .offset(x: viewModel.isBannerEntered ? 0 : -geo.size.width)
                         .zIndex(redWins ? 1 : 0)
+                        .animation(.spring(response: 0.38, dampingFraction: 0.55), value: viewModel.isRevealed)
                     }
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
                 }
             }
             .ignoresSafeArea()
             
-            // 컨트롤 버튼 UI 레이어
+            //레이어 2: 빵빠레 (배너보다 위, 버튼보다 아래 배치)
+            if let isRed = isRedWinning {
+                ConfettiView(isRedWinning: isRed)
+            }
+            
+            // 레이어 3: 버튼 및 텍스트
             ZStack {
-                // 상단 타이틀
                 VStack {
                     Text("최종결과")
                         .font(.system(size: 20, weight: .bold))
@@ -216,62 +211,27 @@ struct ScoreView: View {
                     Spacer()
                 }
                 .opacity(viewModel.isBannerEntered && !viewModel.isDismissing ? 1 : 0)
-                .animation(.easeInOut(duration: 0.2), value: viewModel.isDismissing)
                 
-                // 우측 상단 닫기 버튼
-                VStack {
-                    HStack {
-                        Spacer()
-                        Button(action: {
-                            viewModel.dismissSequence { onExitToMain() }
-                        }) {
-                            ZStack {
-                                Circle().fill(Color.bgAsset).frame(width: 42, height: 42)
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 16, weight: .semibold))
-                                    .foregroundColor(Color(hex: "8B6B4A"))
-                            }
-                        }
-                        .padding(.top, 16)
-                        .padding(.trailing, 20)
-                    }
-                    Spacer()
-                }
-                .opacity(viewModel.isBannerEntered && !viewModel.isDismissing ? 1 : 0)
-                .animation(.easeInOut(duration: 0.2), value: viewModel.isDismissing)
-                
-                // 우측 하단 컨트롤 버튼 레이아웃
                 if viewModel.isRevealed && !viewModel.isDismissing {
                     VStack {
                         Spacer()
                         HStack(spacing: 10) {
                             Spacer()
-                            Button(action: {
-                                viewModel.dismissSequence { onExitToLobby() }
-                            }) {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "person.3.fill")
-                                    Text("대기실")
-                                }
-                                .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                                .foregroundColor(Color(hex: "8B6B4A"))
-                                .frame(width: 125, height: 48)
-                                .background(Color.bgAsset)
-                                .cornerRadius(16)
+                            Button(action: { viewModel.dismissSequence { onExitToLobby() } }) {
+                                HStack(spacing: 8) { Image(systemName: "person.3.fill"); Text("대기실") }
+                                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                                    .foregroundColor(Color(hex: "8B6B4A"))
+                                    .frame(width: 125, height: 48)
+                                    .background(Color.bgAsset)
+                                    .cornerRadius(16)
                             }
-                            
-                            Button(action: {
-                                viewModel.dismissSequence { onRestartGame() }
-                            }) {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "arrow.counterclockwise")
-                                    Text("다시하기")
-                                }
-                                .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-                                .foregroundColor(.white)
-                                .frame(width: 125, height: 48)
-                                .background(Color.timerText)
-                                .cornerRadius(16)
+                            Button(action: { viewModel.dismissSequence { onRestartGame() } }) {
+                                HStack(spacing: 8) { Image(systemName: "arrow.counterclockwise"); Text("다시하기") }
+                                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+                                    .foregroundColor(.white)
+                                    .frame(width: 125, height: 48)
+                                    .background(Color.timerText)
+                                    .cornerRadius(16)
                             }
                         }
                         .padding(.bottom, 16)
@@ -280,6 +240,9 @@ struct ScoreView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
+        }
+        .onAppear {
+            SoundManager.instance.pauseSound()
         }
     }
 }
