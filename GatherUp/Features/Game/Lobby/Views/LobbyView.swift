@@ -15,6 +15,10 @@ struct LobbyView: View {
     
     // 음소거 여부를 불러오기 위한 상태 변수
     @State private var soundManager = SoundManager.instance
+    private var myID: UUID? {
+        previewMyID ?? SharePlayManager.shared.currentSession?.localParticipant.id
+    }
+    var previewMyID: UUID? = nil
     
     var body: some View {
         
@@ -62,6 +66,7 @@ struct LobbyView: View {
                     teamBG: Color("red_01"),
                     avatarBG: Color("red_03"),
                     slots: lobbyVM.lobbyState.slots.filter({$0.team == .red}),
+                    myID: myID,
                     cardWidth: 340,
                     cardHeight: 236,
                     avatarSize: 115,
@@ -77,11 +82,13 @@ struct LobbyView: View {
                 //자간 줄여야함
                 
                 LobbyTeamArea(
+                    
                     teamName: "청팀",
                     teamColor: Color("blue_05"),
                     teamBG: Color("blue_01"),
                     avatarBG: Color("blue_03"),
                     slots: lobbyVM.lobbyState.slots.filter({$0.team == .blue}),
+                    myID: myID,
                     cardWidth: 340,
                     cardHeight: 236,
                     avatarSize: 115,
@@ -253,6 +260,7 @@ struct CircleIconButton: View{
 }
 
 struct SlotView: View{
+    let myID: UUID?
     let slot: LobbySlot
     let avatarBG: Color
     let avatarSize: CGFloat
@@ -265,8 +273,6 @@ struct SlotView: View{
     }
     
     func checkDisplaySlotState(for slot: LobbySlot) -> LobbySlotDisplayState {
-        
-        let myID = SharePlayManager.shared.currentSession?.localParticipant.id
         
         guard let player = slot.player else {return .empty}
         
@@ -282,6 +288,25 @@ struct SlotView: View{
             .scaledToFit()
             .frame(width: avatarSize * 0.8)
     }
+    struct MeBadge: View {
+        let color: Color
+        
+        var body: some View {
+            Image(systemName: "flag.checkered")
+                .symbolRenderingMode(.monochrome)
+            //                .font(.system(size: 15, weight: .black))
+                .fontWeight(.medium)
+                .foregroundStyle(color)
+                .frame(width: 24, height: 24)
+                .background(Color.white)
+                .clipShape(Circle())
+                .overlay {
+                    Circle()
+                        .stroke(color, lineWidth: 2)
+                }
+        }
+    }
+    
     var body: some View{
         
         VStack(spacing: 10){
@@ -289,20 +314,22 @@ struct SlotView: View{
                 Circle()
                     .fill(avatarBG)
                     .frame(width: avatarSize, height: avatarSize)
-                
-                switch displayState  {
-                case .empty: EmptyView()
-                    
-                case .occupied:
-                    profileImage
-                    
-                case .mine:
-                    ZStack {
-                        profileImage
-                        Image(systemName: "flag.pattern.checkered.circle")
-                            .fontWeight(.medium)
+                    .overlay {
+                        if displayState == .mine {
+                            profileImage
+                            Circle()
+                                .strokeBorder(nicknameColor, lineWidth: 2)
+                        }
+                        else if displayState == .occupied {
+                            profileImage
+                        }
                     }
-                }
+                    .overlay(alignment: .topTrailing) {
+                        if displayState == .mine {
+                            MeBadge(color: nicknameColor)
+                                .offset(x: -4, y: 4)
+                        }
+                    }
                 
             }
             Text(slot.player?.nickname ?? "대기중")
@@ -320,6 +347,7 @@ struct LobbyTeamArea: View {
     let teamBG: Color
     let avatarBG: Color
     let slots: [LobbySlot]
+    let myID: UUID?
     let cardWidth: CGFloat
     let cardHeight: CGFloat
     let avatarSize: CGFloat
@@ -341,6 +369,7 @@ struct LobbyTeamArea: View {
             HStack(spacing: cardWidth * 0.08){
                 ForEach(slots){ slot in
                     SlotView(
+                        myID: myID,
                         slot: slot,
                         avatarBG: avatarBG,
                         avatarSize: avatarSize,
@@ -374,7 +403,3 @@ extension Color{
     //static let teamBG = Color()
 }
 //MARK: - Preview
-#Preview(traits: .landscapeRight) {
-    LobbyView(lobbyVM: LobbyViewModel())
-    //.previewInterfaceOrientation(.landscapeLeft)
-}
