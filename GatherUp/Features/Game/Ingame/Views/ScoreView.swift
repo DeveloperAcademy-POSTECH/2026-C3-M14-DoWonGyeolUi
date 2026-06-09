@@ -86,7 +86,7 @@ struct TeamScoreUI: View {
     let imageName: String
     let score: Int
     let isSpinning: Bool
-    let isLeft: Bool
+    let isLeft: Bool    
     let isLoser: Bool
     
     var body: some View {

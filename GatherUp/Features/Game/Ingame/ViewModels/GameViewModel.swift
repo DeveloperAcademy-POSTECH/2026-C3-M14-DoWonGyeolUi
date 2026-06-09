@@ -6,6 +6,19 @@ import GroupActivities
 // 게임 상태 및 비즈니스 로직 관리 뷰 모델
 class GameViewModel: ObservableObject {
     
+    private var isPlayer: Bool {
+        
+        let manager = SharePlayManager.shared
+        
+        guard let session = manager.currentSession else {return false}
+        
+        let myID = session.localParticipant.id
+        
+        return manager.lobbyState.slots.contains { slot in
+            slot.player?.id == myID
+        }
+    }
+    
     @Published var tiles: [GameTile] = []
     @Published var timeRemaining: Double = 3.0 // TODO: 다시 30초로 변경해야함
     let totalTime: Double = 3.0 // TODO: 다시 30초로 변경해야함
@@ -113,8 +126,12 @@ class GameViewModel: ObservableObject {
         SharePlayManager.shared.send(packet)
     }
     
+    
     // 로컬 터치 이벤트 처리 및 공유
     func flipTile(id: UUID) {
+        
+        guard isPlayer else {return}
+        
         let now = Date()
         
         // 다중 터치 방지 간격 검증 (0.05초)
