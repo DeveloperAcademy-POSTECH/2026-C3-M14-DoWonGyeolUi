@@ -233,6 +233,8 @@ private extension LobbyView{
 }
 //MARK: - Components
 
+
+
 struct CircleIconButton: View{
     let systemName: String
     let action: () -> Void
@@ -251,35 +253,64 @@ struct CircleIconButton: View{
 }
 
 struct SlotView: View{
-    let name: String
-    let team: TeamState
+    let slot: LobbySlot
     let avatarBG: Color
     let avatarSize: CGFloat
     let nameSize: CGFloat
     let nicknameColor: Color
-    let isOccupied: Bool
+    enum LobbySlotDisplayState {
+        case mine
+        case occupied
+        case empty
+    }
     
+    func checkDisplaySlotState(for slot: LobbySlot) -> LobbySlotDisplayState {
+        
+        let myID = SharePlayManager.shared.currentSession?.localParticipant.id
+        
+        guard let player = slot.player else {return .empty}
+        
+        return player.id == myID ? .mine : .occupied
+        
+    }
+    
+    var displayState: LobbySlotDisplayState {
+        checkDisplaySlotState(for: slot)
+    }
+    var profileImage: some View { Image(slot.team == .red ? "redProfile" : "blueProfile")
+            .resizable()
+            .scaledToFit()
+            .frame(width: avatarSize * 0.8)
+    }
     var body: some View{
+        
         VStack(spacing: 10){
             ZStack{
                 Circle()
                     .fill(avatarBG)
                     .frame(width: avatarSize, height: avatarSize)
                 
-                //캐릭터 이미지 삽입
-                if isOccupied {
-                    Image(team == .red ? "redProfile" : "blueProfile")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: avatarSize * 0.8)
+                switch displayState  {
+                case .empty: EmptyView()
+                    
+                case .occupied:
+                    profileImage
+                    
+                case .mine:
+                    ZStack {
+                        profileImage
+                        Image(systemName: "flag.pattern.checkered.circle")
+                            .fontWeight(.medium)
+                    }
                 }
+                
             }
-            
-            Text(isOccupied ? name : "대기중")
+            Text(slot.player?.nickname ?? "대기중")
                 .font(.custom("TmoneyRoundWind-ExtraBold", size: 12))
                 .foregroundColor(nicknameColor)
         }
-        .opacity(isOccupied ? 1.0 : 0.35)
+        .opacity(displayState == .empty ? 0.35 : 1)
+        
     }
 }
 
@@ -306,16 +337,15 @@ struct LobbyTeamArea: View {
                     RoundedRectangle(cornerRadius: 34, style: .continuous)
                 )
             
+            
             HStack(spacing: cardWidth * 0.08){
                 ForEach(slots){ slot in
                     SlotView(
-                        name: slot.player?.nickname ?? "대기중",
-                        team: slot.team,
+                        slot: slot,
                         avatarBG: avatarBG,
                         avatarSize: avatarSize,
                         nameSize: nameSize,
                         nicknameColor: nicknameColor,
-                        isOccupied: slot.player != nil
                     )
                 }
             }

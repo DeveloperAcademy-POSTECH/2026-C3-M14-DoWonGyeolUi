@@ -72,9 +72,10 @@ extension LobbyState {
      
         guard !slots.contains(where :{ slot in slot.player?.id == player.id})
         else {return}
+        
         guard !isFull
         else {return}
-        //남아 있는 슬롯 중, 첫 번째 인덱스에 그 플레이어 아이디를 저장해라.
+        
         guard let emptySlot = slots.firstIndex(where: {$0.isEmpty})
         else{return}
         
