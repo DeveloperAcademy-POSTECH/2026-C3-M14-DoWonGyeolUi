@@ -155,7 +155,7 @@ class LobbyViewModel: ObservableObject {
             initialTiles: nil,
             lobbyState: lobbyState
         )
-        print("로비 상태 업데이트", player, lobbyState.slots)
+        print("로비 상태 발신", player, lobbyState.slots)
         SharePlayManager.shared.send(packet)
     }
     
