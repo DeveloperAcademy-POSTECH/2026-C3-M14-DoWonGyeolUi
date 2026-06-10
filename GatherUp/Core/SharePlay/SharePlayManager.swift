@@ -58,12 +58,12 @@ class SharePlayManager: ObservableObject {
                             self.messenger = nil
                             self.isSessionJoined = false // UI에서 로비/게임 상태 초기화
                             self.currentSession = nil // 이전 세션 참조 제거 (메모리/상태 정리)
-                            self.flippedTileID = nil //이하 동일 (초기화)
-                            self.currentStatus = .lobby
-                            self.redScore = 0
-                            self.blueScore = 0
-                            self.initialTiles = nil
-                            self.lobbyState = .initial
+//                            self.flippedTileID = nil //이하 동일 (초기화)
+//                            self.currentStatus = .lobby
+//                            self.redScore = 0
+//                            self.blueScore = 0
+//                            self.initialTiles = nil
+//                            self.lobbyState = .initial
                             
                         }
                     }
@@ -87,8 +87,6 @@ class SharePlayManager: ObservableObject {
                     }
                     .store(in: &self.cancellables)
 
-                
-                // 시스템이 감지한 SharePlay GroupSession에 참여 요청을 보내 연결 시작
                 session.join()
                 setupMessenger(for: session)
                 
