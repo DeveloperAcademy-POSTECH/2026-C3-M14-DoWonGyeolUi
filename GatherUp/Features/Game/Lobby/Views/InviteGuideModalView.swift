@@ -64,7 +64,7 @@ struct InviteGuideModalView: View {
     }
 }
 
-//MARK: LobbyView에서 해야할 수정사항
+//MARK: -LobbyView에서 해야할 수정사항
 //닉네임과 모달이 동시에 뜨지 않으려면
 
 //1. LobbyView 안에 상태값 추가
