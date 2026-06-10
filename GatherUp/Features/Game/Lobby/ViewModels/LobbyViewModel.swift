@@ -136,12 +136,12 @@ class LobbyViewModel: ObservableObject {
     }
     func confirmNickname(_ nickname: String) {
         guard let session = manager.currentSession else { return }
-    
+        
         let player = LobbyPlayer(
             id: session.localParticipant.id,
             nickname: nickname
         )
-     
+        
         lobbyState.addPlayer(player)
         
         isNicknameInputPresented = false

@@ -69,7 +69,7 @@ extension LobbyState {
     
     //로비에 유저가 들어왔을 때 자동으로 슬롯에 배정하는 함수.
     mutating func addPlayer(_ player: LobbyPlayer) {
-     
+        
         guard !slots.contains(where :{ slot in slot.player?.id == player.id})
         else {return}
         

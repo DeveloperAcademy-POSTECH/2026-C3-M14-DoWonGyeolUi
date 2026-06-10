@@ -21,6 +21,23 @@ class SharePlayManager: ObservableObject {
     // 앱 전역에서 동일 세션을 참조하기 위한 단일 상태
     @Published var currentSession: GroupSession<GatherUpActivity>?
     
+    var myID: UUID? {
+        currentSession?.localParticipant.id
+    }
+    
+    var hostID: UUID? {
+        guard let currentSession else { return nil }
+        
+        return(Array(currentSession.activeParticipants) + [currentSession.localParticipant])
+            .map (\.id)
+            .sorted{ $0.uuidString < $1.uuidString}
+            .first
+    }
+    
+    var isHost: Bool {
+        myID == hostID
+    }
+    
     // SharePlay 세션이 실제로 “참여 완료 상태”인지 나타내는 flag
     // UI 전환 (로비 진입 등)에 사용됨
     @Published var isSessionJoined = false
@@ -58,22 +75,29 @@ class SharePlayManager: ObservableObject {
                             self.messenger = nil
                             self.isSessionJoined = false // UI에서 로비/게임 상태 초기화
                             self.currentSession = nil // 이전 세션 참조 제거 (메모리/상태 정리)
-//                            self.flippedTileID = nil //이하 동일 (초기화)
-//                            self.currentStatus = .lobby
-//                            self.redScore = 0
-//                            self.blueScore = 0
-//                            self.initialTiles = nil
-//                            self.lobbyState = .initial
+                            //                            self.flippedTileID = nil //이하 동일 (초기화)
+                            //                            self.currentStatus = .lobby
+                            //                            self.redScore = 0
+                            //                            self.blueScore = 0
+                            //                            self.initialTiles = nil
+                            //                            self.lobbyState = .initial
                             
                         }
                     }
                     .store(in: &self.cancellables)
                 
+                session.join()
+                setupMessenger(for: session)
                 session.$activeParticipants
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] participants in
+                        
                         guard let self else { return }
-
+                        
+                        guard !self.lobbyState.slots.allSatisfy({$0.player == nil}) else { return }
+                        
+                        guard self.isHost else { return }
+                        
                         let packet = GatherUpState(
                             currentStatus: .lobby,
                             flippedTileID: nil,
@@ -82,14 +106,10 @@ class SharePlayManager: ObservableObject {
                             initialTiles: nil,
                             lobbyState: self.lobbyState
                         )
-
+                        
                         self.send(packet)
                     }
                     .store(in: &self.cancellables)
-
-                session.join()
-                setupMessenger(for: session)
-                
             }
         }
     }
