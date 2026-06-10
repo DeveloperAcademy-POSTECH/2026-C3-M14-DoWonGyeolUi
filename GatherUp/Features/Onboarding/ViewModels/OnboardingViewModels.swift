@@ -24,6 +24,8 @@ final class OnboardingViewModel: ObservableObject {
     }
     
     func buttonTapped() -> Bool {
+        print("currentPage:", currentPage)
+        
         if currentPage == lastPageIndex {
             return true
         }
