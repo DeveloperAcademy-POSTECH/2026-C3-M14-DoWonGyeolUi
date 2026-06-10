@@ -78,7 +78,6 @@ class LobbyViewModel: ObservableObject {
             }
             .store(in: &cancellables)
         
-        //로비 상태 변화 감지
         manager.$lobbyState
             .receive(on: DispatchQueue.main)
             .sink{ [weak self] state in

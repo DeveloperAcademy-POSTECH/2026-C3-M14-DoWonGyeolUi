@@ -46,8 +46,6 @@ class SharePlayManager: ObservableObject {
                         
                         // GroupSession이 정상적으로 연결(.joined)되었을 때
                         if state == .joined {
-                            // activeParticipants는 실제로 세션에 참여한 기기 목록
-                            // 빈 값이 아닐 경우 "실제 상대방 참여 완료"로 판단
                             if !session.activeParticipants.isEmpty {
                                 self.isSessionJoined = true
                             }
@@ -70,6 +68,25 @@ class SharePlayManager: ObservableObject {
                         }
                     }
                     .store(in: &self.cancellables)
+                
+                session.$activeParticipants
+                    .receive(on: DispatchQueue.main)
+                    .sink { [weak self] participants in
+                        guard let self else { return }
+
+                        let packet = GatherUpState(
+                            currentStatus: .lobby,
+                            flippedTileID: nil,
+                            redScore: 0,
+                            blueScore: 0,
+                            initialTiles: nil,
+                            lobbyState: self.lobbyState
+                        )
+
+                        self.send(packet)
+                    }
+                    .store(in: &self.cancellables)
+
                 
                 // 시스템이 감지한 SharePlay GroupSession에 참여 요청을 보내 연결 시작
                 session.join()
