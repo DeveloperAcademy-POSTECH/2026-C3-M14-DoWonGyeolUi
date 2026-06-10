@@ -21,6 +21,21 @@ class SharePlayManager: ObservableObject {
     // 앱 전역에서 동일 세션을 참조하기 위한 단일 상태
     @Published var currentSession: GroupSession<GatherUpActivity>?
     
+    var myID: UUID? {
+        currentSession?.localParticipant.id
+    }
+    var hostID: UUID? {
+        guard let currentSession else { return nil }
+        
+        return(Array(currentSession.activeParticipants) + [currentSession.localParticipant])
+            .map (\.id)
+            .sorted{ $0.uuidString < $1.uuidString}
+            .first
+    }
+    var isHost: Bool {
+        myID == hostID
+    }
+    
     // SharePlay 세션이 실제로 “참여 완료 상태”인지 나타내는 flag
     // UI 전환 (로비 진입 등)에 사용됨
     @Published var isSessionJoined = false
@@ -46,8 +61,6 @@ class SharePlayManager: ObservableObject {
                         
                         // GroupSession이 정상적으로 연결(.joined)되었을 때
                         if state == .joined {
-                            // activeParticipants는 실제로 세션에 참여한 기기 목록
-                            // 빈 값이 아닐 경우 "실제 상대방 참여 완료"로 판단
                             if !session.activeParticipants.isEmpty {
                                 self.isSessionJoined = true
                             }
@@ -56,31 +69,26 @@ class SharePlayManager: ObservableObject {
                         // (통화 종료, 강제 종료, 네트워크 끊김 등)
                         else if case .invalidated = state {
                             receiveTask?.cancel()
+                            joinRequestTask?.cancel()
+                            self.joinRequestTask = nil
                             self.receiveTask = nil
                             self.messenger = nil
                             self.isSessionJoined = false // UI에서 로비/게임 상태 초기화
                             self.currentSession = nil // 이전 세션 참조 제거 (메모리/상태 정리)
-                            self.flippedTileID = nil //이하 동일 (초기화)
-                            self.currentStatus = .lobby
-                            self.redScore = 0
-                            self.blueScore = 0
-                            self.initialTiles = nil
-                            self.lobbyState = .initial
                             
                         }
                     }
                     .store(in: &self.cancellables)
                 
-                // 시스템이 감지한 SharePlay GroupSession에 참여 요청을 보내 연결 시작
                 session.join()
                 setupMessenger(for: session)
-                
             }
         }
     }
     
     private var messenger: GroupSessionMessenger?
     private var receiveTask: Task<Void, Never>?
+    private var joinRequestTask: Task<Void, Never>?
     
     @Published var currentStatus: GatherUpState.Status = .lobby
     @Published var flippedTileID: UUID?
@@ -98,6 +106,7 @@ class SharePlayManager: ObservableObject {
         // GroupSession 메시지 스트림을 지속적으로 수신
         receiveTask = Task {
             for await (message, _) in messenger.messages(of: GatherUpState.self){
+                print("로비 상태 수신", message.lobbyState?.slots ?? [])
                 self.initialTiles = message.initialTiles
                 self.currentStatus = message.currentStatus
                 self.flippedTileID = message.flippedTileID
@@ -108,6 +117,25 @@ class SharePlayManager: ObservableObject {
                 }
             }
         }
+        joinRequestTask?.cancel()
+        joinRequestTask = Task {
+            for await (request, _) in messenger.messages(of: LobbyJoinRequest.self) {
+                
+                guard self.lobbyState.slots.contains(where: { $0.player != nil }) else { continue }
+                
+                self.lobbyState.addPlayer(request.player)
+                
+                let packet = GatherUpState(
+                    currentStatus: .lobby,
+                    flippedTileID: nil,
+                    redScore: 0,
+                    blueScore: 0,
+                    initialTiles: nil,
+                    lobbyState: self.lobbyState
+                )
+                self.send(packet)
+            }
+        }
     }
     
     //SharePlayManager에 메시지 송신
@@ -115,6 +143,13 @@ class SharePlayManager: ObservableObject {
         guard let messenger else {return}
         Task {
             try? await messenger.send(state)
+        }
+    }
+    
+    func sendLobbyJoinRequest(_ request: LobbyJoinRequest) {
+        guard let messenger else {return}
+        Task {
+            try? await messenger.send(request)
         }
     }
 }
