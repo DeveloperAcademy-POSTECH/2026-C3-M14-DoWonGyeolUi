@@ -60,8 +60,8 @@ extension LobbyState {
     static let initial = LobbyState(
         slots: [
             LobbySlot(id: 1, team: .red, player: nil),
-            LobbySlot(id: 2, team: .red, player: nil),
-            LobbySlot(id: 3, team: .blue, player: nil),
+            LobbySlot(id: 2, team: .blue, player: nil),
+            LobbySlot(id: 3, team: .red, player: nil),
             LobbySlot(id: 4, team: .blue, player: nil)
         ],
         spectators: []
