@@ -149,10 +149,7 @@ struct LobbyView: View {
             
             else { UIDevice.current.setValue(UIInterfaceOrientation.landscapeRight.rawValue, forKey: "orientation")
             }
-            
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 lobbyVM.handleLobbyEntry()
-            }
         }
     }
 }

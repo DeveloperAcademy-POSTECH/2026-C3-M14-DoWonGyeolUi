@@ -24,7 +24,6 @@ class SharePlayManager: ObservableObject {
     var myID: UUID? {
         currentSession?.localParticipant.id
     }
-    
     var hostID: UUID? {
         guard let currentSession else { return nil }
         
@@ -33,7 +32,6 @@ class SharePlayManager: ObservableObject {
             .sorted{ $0.uuidString < $1.uuidString}
             .first
     }
-    
     var isHost: Bool {
         myID == hostID
     }
@@ -71,16 +69,12 @@ class SharePlayManager: ObservableObject {
                         // (통화 종료, 강제 종료, 네트워크 끊김 등)
                         else if case .invalidated = state {
                             receiveTask?.cancel()
+                            joinRequestTask?.cancel()
+                            self.joinRequestTask = nil
                             self.receiveTask = nil
                             self.messenger = nil
                             self.isSessionJoined = false // UI에서 로비/게임 상태 초기화
                             self.currentSession = nil // 이전 세션 참조 제거 (메모리/상태 정리)
-                            //                            self.flippedTileID = nil //이하 동일 (초기화)
-                            //                            self.currentStatus = .lobby
-                            //                            self.redScore = 0
-                            //                            self.blueScore = 0
-                            //                            self.initialTiles = nil
-                            //                            self.lobbyState = .initial
                             
                         }
                     }
@@ -88,34 +82,13 @@ class SharePlayManager: ObservableObject {
                 
                 session.join()
                 setupMessenger(for: session)
-                session.$activeParticipants
-                    .receive(on: DispatchQueue.main)
-                    .sink { [weak self] participants in
-                        
-                        guard let self else { return }
-                        
-                        guard !self.lobbyState.slots.allSatisfy({$0.player == nil}) else { return }
-                        
-                        guard self.isHost else { return }
-                        
-                        let packet = GatherUpState(
-                            currentStatus: .lobby,
-                            flippedTileID: nil,
-                            redScore: 0,
-                            blueScore: 0,
-                            initialTiles: nil,
-                            lobbyState: self.lobbyState
-                        )
-                        
-                        self.send(packet)
-                    }
-                    .store(in: &self.cancellables)
             }
         }
     }
     
     private var messenger: GroupSessionMessenger?
     private var receiveTask: Task<Void, Never>?
+    private var joinRequestTask: Task<Void, Never>?
     
     @Published var currentStatus: GatherUpState.Status = .lobby
     @Published var flippedTileID: UUID?
@@ -144,6 +117,25 @@ class SharePlayManager: ObservableObject {
                 }
             }
         }
+        joinRequestTask?.cancel()
+        joinRequestTask = Task {
+            for await (request, _) in messenger.messages(of: LobbyJoinRequest.self) {
+                
+                guard self.lobbyState.slots.contains(where: { $0.player != nil }) else { continue }
+                
+                self.lobbyState.addPlayer(request.player)
+                
+                let packet = GatherUpState(
+                    currentStatus: .lobby,
+                    flippedTileID: nil,
+                    redScore: 0,
+                    blueScore: 0,
+                    initialTiles: nil,
+                    lobbyState: self.lobbyState
+                )
+                self.send(packet)
+            }
+        }
     }
     
     //SharePlayManager에 메시지 송신
@@ -151,6 +143,13 @@ class SharePlayManager: ObservableObject {
         guard let messenger else {return}
         Task {
             try? await messenger.send(state)
+        }
+    }
+    
+    func sendLobbyJoinRequest(_ request: LobbyJoinRequest) {
+        guard let messenger else {return}
+        Task {
+            try? await messenger.send(request)
         }
     }
 }

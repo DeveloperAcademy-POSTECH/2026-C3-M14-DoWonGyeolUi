@@ -142,20 +142,27 @@ class LobbyViewModel: ObservableObject {
             nickname: nickname
         )
         
-        lobbyState.addPlayer(player)
+        print("confirmNickname", player.nickname, "activeParticipants:", session.activeParticipants.count)
         
         isNicknameInputPresented = false
         
-        let packet = GatherUpState(
-            currentStatus: .lobby,
-            flippedTileID: nil,
-            redScore: 0,
-            blueScore: 0,
-            initialTiles: nil,
-            lobbyState: lobbyState
-        )
-        print("로비 상태 발신", player, lobbyState.slots)
-        SharePlayManager.shared.send(packet)
+        if session.activeParticipants.count == 1 {
+            
+            lobbyState.addPlayer(player)
+            manager.lobbyState = lobbyState
+            
+            let packet = GatherUpState(
+                currentStatus: .lobby,
+                flippedTileID: nil,
+                redScore: 0,
+                blueScore: 0,
+                initialTiles: nil,
+                lobbyState: lobbyState
+            )
+            print("로비 상태 발신", player, lobbyState.slots)
+            SharePlayManager.shared.send(packet)
+        }
+        else { manager.sendLobbyJoinRequest(LobbyJoinRequest(player: player)) }
     }
     
 }
