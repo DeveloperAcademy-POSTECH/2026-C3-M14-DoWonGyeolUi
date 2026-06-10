@@ -138,16 +138,12 @@ class LobbyViewModel: ObservableObject {
     func confirmNickname(_ nickname: String) {
         guard let session = manager.currentSession else { return }
         
-        let myID = session.localParticipant.id
-        
         let player = LobbyPlayer(
-            id: myID,
+            id: session.localParticipant.id,
             nickname: nickname
         )
-        
-        if let index = lobbyState.slots.firstIndex(where: { $0.player == nil }) {
-            lobbyState.slots[index].player = player
-        }
+     
+        lobbyState.addPlayer(player)
         
         isNicknameInputPresented = false
         
@@ -159,7 +155,7 @@ class LobbyViewModel: ObservableObject {
             initialTiles: nil,
             lobbyState: lobbyState
         )
-        
+        print("로비 상태 업데이트", player, lobbyState.slots)
         SharePlayManager.shared.send(packet)
     }
     

@@ -98,6 +98,7 @@ class SharePlayManager: ObservableObject {
         // GroupSession 메시지 스트림을 지속적으로 수신
         receiveTask = Task {
             for await (message, _) in messenger.messages(of: GatherUpState.self){
+                print("로비 상태 수신", message.lobbyState?.slots ?? [])
                 self.initialTiles = message.initialTiles
                 self.currentStatus = message.currentStatus
                 self.flippedTileID = message.flippedTileID
