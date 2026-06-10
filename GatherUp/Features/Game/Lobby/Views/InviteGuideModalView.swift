@@ -1,5 +1,5 @@
 //
-//  inviteGuideModal.swift
+//  inviteGuideModalView.swift
 //  GatherUp
 //
 //  Created by Erin Yaebin Kim on 6/10/26.
@@ -7,22 +7,7 @@
 
 import SwiftUI
 
-// MARK: LobbyView에 추가해야할 부분
-//이 화면에서만 잠깐 열고 닫는 UI 상태이기에 State사용
-
-//struct LobbyView: View {
-//    @ObservedObject var lobbyVM: LobbyViewModel
-//    
-//    // 음소거 여부를 불러오기 위한 상태 변수
-//    @State private var soundManager = SoundManager.instance
-//    
-//    // 초대 방법 모달 표시 여부
-//    @State private var isInviteGuidePresented = false
-//
-////    var body: some View {
-////        ...
-////    }
-//}
+// MARK: InviteGuideModalView
 
 struct InviteGuideModalView: View {
     let onClose: () -> Void
@@ -63,6 +48,7 @@ struct InviteGuideModalView: View {
     }
 }
 
+// MARK: Preview
 #Preview(traits: .landscapeRight) {
     ZStack {
             Color("sand_02")
@@ -81,7 +67,39 @@ struct InviteGuideModalView: View {
 //MARK: LobbyView에서 해야할 수정사항
 //닉네임과 모달이 동시에 뜨지 않으려면
 
-//로비뷰 중앙에 배치
+//1. LobbyView 안에 상태값 추가
+//
+//struct LobbyView: View {
+//    @ObservedObject var lobbyVM: LobbyViewModel
+//    
+//    @State private var soundManager = SoundManager.instance
+//    
+//    // 초대 방법 모달 표시 여부
+//    @State private var isInviteGuidePresented = false
+//    
+//    var body: some View {
+//        ...
+//    }
+//}
+//
+//2. 초대 방법 버튼 action 수정
+//
+//Button(action: {
+//    isInviteGuidePresented = true
+//}) {
+//    HStack(spacing: 8) {
+//        Image(systemName: "plus.circle.fill")
+//        Text("초대 방법")
+//    }
+//    .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
+//    .foregroundColor(Color.orange08)
+//    .frame(width: 125, height: 48)
+//    .background(Color(hex: "F9D68F"))
+//    .cornerRadius(16)
+//}
+//
+//3. LobbyView의 ZStack 안에 모달 추가
+//
 //if isInviteGuidePresented {
 //    Color.black
 //        .opacity(0.45)
