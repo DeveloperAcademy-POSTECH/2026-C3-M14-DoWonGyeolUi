@@ -45,6 +45,7 @@ struct OnboardingView: View {
                     withAnimation(.easeInOut(duration: 0.25)) {
                         let isCompleted = onboardingVM.buttonTapped()
                         if isCompleted {
+                            onboardingVM.reset() 
                             onboardingComplete()
                         }
                     }
