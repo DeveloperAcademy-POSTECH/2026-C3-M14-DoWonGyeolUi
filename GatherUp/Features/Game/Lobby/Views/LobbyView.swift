@@ -15,6 +15,10 @@ struct LobbyView: View {
     
     // 음소거 여부를 불러오기 위한 상태 변수
     @State private var soundManager = SoundManager.instance
+    private var myID: UUID? {
+        previewMyID ?? SharePlayManager.shared.currentSession?.localParticipant.id
+    }
+    var previewMyID: UUID? = nil
     
     var body: some View {
         
@@ -62,6 +66,7 @@ struct LobbyView: View {
                     teamBG: Color("red_01"),
                     avatarBG: Color("red_03"),
                     slots: lobbyVM.lobbyState.slots.filter({$0.team == .red}),
+                    myID: myID,
                     cardWidth: 340,
                     cardHeight: 236,
                     avatarSize: 115,
@@ -77,11 +82,13 @@ struct LobbyView: View {
                 //자간 줄여야함
                 
                 LobbyTeamArea(
+                    
                     teamName: "청팀",
                     teamColor: Color("blue_05"),
                     teamBG: Color("blue_01"),
                     avatarBG: Color("blue_03"),
                     slots: lobbyVM.lobbyState.slots.filter({$0.team == .blue}),
+                    myID: myID,
                     cardWidth: 340,
                     cardHeight: 236,
                     avatarSize: 115,
@@ -111,7 +118,7 @@ struct LobbyView: View {
         .navigationBarHidden(true)
         .navigationDestination(isPresented: $lobbyVM.isGameStarted) {
             IntroView(
-                isHost: lobbyVM.isHost,
+                isHostDeprecated: lobbyVM.isHost,
                 onExitToLobby: {
                     lobbyVM.isGameStarted = false
                     lobbyVM.lobbyState = SharePlayManager.shared.lobbyState
@@ -142,8 +149,7 @@ struct LobbyView: View {
             
             else { UIDevice.current.setValue(UIInterfaceOrientation.landscapeRight.rawValue, forKey: "orientation")
             }
-            
-            lobbyVM.handleLobbyEntry()
+                lobbyVM.handleLobbyEntry()
         }
     }
 }
@@ -233,6 +239,8 @@ private extension LobbyView{
 }
 //MARK: - Components
 
+
+
 struct CircleIconButton: View{
     let systemName: String
     let action: () -> Void
@@ -251,35 +259,84 @@ struct CircleIconButton: View{
 }
 
 struct SlotView: View{
-    let name: String
-    let team: TeamState
+    let myID: UUID?
+    let slot: LobbySlot
     let avatarBG: Color
     let avatarSize: CGFloat
     let nameSize: CGFloat
     let nicknameColor: Color
-    let isOccupied: Bool
+    enum LobbySlotDisplayState {
+        case mine
+        case occupied
+        case empty
+    }
+    
+    func checkDisplaySlotState(for slot: LobbySlot) -> LobbySlotDisplayState {
+        
+        guard let player = slot.player else {return .empty}
+        
+        return player.id == myID ? .mine : .occupied
+        
+    }
+    
+    var displayState: LobbySlotDisplayState {
+        checkDisplaySlotState(for: slot)
+    }
+    var profileImage: some View { Image(slot.team == .red ? "redProfile" : "blueProfile")
+            .resizable()
+            .scaledToFit()
+            .frame(width: avatarSize * 0.8)
+    }
+    struct MeBadge: View {
+        let color: Color
+        
+        var body: some View {
+            Image(systemName: "flag.checkered")
+                .symbolRenderingMode(.monochrome)
+            //                .font(.system(size: 15, weight: .black))
+                .fontWeight(.medium)
+                .foregroundStyle(color)
+                .frame(width: 24, height: 24)
+                .background(Color.white)
+                .clipShape(Circle())
+                .overlay {
+                    Circle()
+                        .stroke(color, lineWidth: 2)
+                }
+        }
+    }
     
     var body: some View{
+        
         VStack(spacing: 10){
             ZStack{
                 Circle()
                     .fill(avatarBG)
                     .frame(width: avatarSize, height: avatarSize)
+                    .overlay {
+                        if displayState == .mine {
+                            profileImage
+                            Circle()
+                                .strokeBorder(nicknameColor, lineWidth: 2)
+                        }
+                        else if displayState == .occupied {
+                            profileImage
+                        }
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        if displayState == .mine {
+                            MeBadge(color: nicknameColor)
+                                .offset(x: -4, y: 4)
+                        }
+                    }
                 
-                //캐릭터 이미지 삽입
-                if isOccupied {
-                    Image(team == .red ? "redProfile" : "blueProfile")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: avatarSize * 0.8)
-                }
             }
-            
-            Text(isOccupied ? name : "대기중")
+            Text(slot.player?.nickname ?? "대기중")
                 .font(.custom("TmoneyRoundWind-ExtraBold", size: 12))
                 .foregroundColor(nicknameColor)
         }
-        .opacity(isOccupied ? 1.0 : 0.35)
+        .opacity(displayState == .empty ? 0.35 : 1)
+        
     }
 }
 
@@ -289,6 +346,7 @@ struct LobbyTeamArea: View {
     let teamBG: Color
     let avatarBG: Color
     let slots: [LobbySlot]
+    let myID: UUID?
     let cardWidth: CGFloat
     let cardHeight: CGFloat
     let avatarSize: CGFloat
@@ -306,16 +364,16 @@ struct LobbyTeamArea: View {
                     RoundedRectangle(cornerRadius: 34, style: .continuous)
                 )
             
+            
             HStack(spacing: cardWidth * 0.08){
                 ForEach(slots){ slot in
                     SlotView(
-                        name: slot.player?.nickname ?? "대기중",
-                        team: slot.team,
+                        myID: myID,
+                        slot: slot,
                         avatarBG: avatarBG,
                         avatarSize: avatarSize,
                         nameSize: nameSize,
                         nicknameColor: nicknameColor,
-                        isOccupied: slot.player != nil
                     )
                 }
             }
@@ -344,7 +402,3 @@ extension Color{
     //static let teamBG = Color()
 }
 //MARK: - Preview
-#Preview(traits: .landscapeRight) {
-    LobbyView(lobbyVM: LobbyViewModel())
-    //.previewInterfaceOrientation(.landscapeLeft)
-}

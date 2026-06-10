@@ -6,7 +6,7 @@ struct IntroView: View {
     @State private var hasStarted = false
     
     //누가 시작했는지 (타일 배열 생성 기준) 판단
-    let isHost: Bool
+    let isHostDeprecated: Bool
     
     
     var onExitToLobby: () -> Void
@@ -109,11 +109,11 @@ struct IntroView: View {
             }
             .onAppear {
                 SoundManager.instance.pauseSound()
-
+                
                 guard !hasStarted else { return }
                 hasStarted = true
                 
-                if isHost {
+                if isHostDeprecated {
                     // 가상 보드판 로직 적용에 따른 사이즈 파라미터 생략
                     viewModel.generateTiles(isHost: true)
                 } else {
@@ -130,5 +130,5 @@ struct IntroView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    IntroView(isHost: true, onExitToLobby: {}, onExitToMain: {})
+    IntroView(isHostDeprecated: true, onExitToLobby: {}, onExitToMain: {})
 }

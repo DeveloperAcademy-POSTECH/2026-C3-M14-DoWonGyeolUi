@@ -60,8 +60,8 @@ extension LobbyState {
     static let initial = LobbyState(
         slots: [
             LobbySlot(id: 1, team: .red, player: nil),
-            LobbySlot(id: 2, team: .red, player: nil),
-            LobbySlot(id: 3, team: .blue, player: nil),
+            LobbySlot(id: 2, team: .blue, player: nil),
+            LobbySlot(id: 3, team: .red, player: nil),
             LobbySlot(id: 4, team: .blue, player: nil)
         ],
         spectators: []
@@ -69,12 +69,13 @@ extension LobbyState {
     
     //로비에 유저가 들어왔을 때 자동으로 슬롯에 배정하는 함수.
     mutating func addPlayer(_ player: LobbyPlayer) {
-     
+        
         guard !slots.contains(where :{ slot in slot.player?.id == player.id})
         else {return}
+        
         guard !isFull
         else {return}
-        //남아 있는 슬롯 중, 첫 번째 인덱스에 그 플레이어 아이디를 저장해라.
+        
         guard let emptySlot = slots.firstIndex(where: {$0.isEmpty})
         else{return}
         

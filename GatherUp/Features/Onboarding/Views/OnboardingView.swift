@@ -10,19 +10,17 @@ import SwiftUI
 
 struct OnboardingView: View {
     @StateObject var onboardingVM = OnboardingViewModel()
+    @State private var isProcessing = false
     let onboardingComplete: () -> Void
     
     var body: some View {
-        // 모든 요소를 최상단(0,0) 기준으로 아래로 순서대로 쌓아 내립니다.
         ZStack(alignment: .top) {
             
-            // opacity 설정해서 비치게 만들기
             Color.black.opacity(0.4)
                 .ignoresSafeArea()
             
             VStack(spacing: 0) {
                 
-                // 최상단에서 카드 시작점까지의 거리
                 Color.clear
                     .frame(height: 169)
                 
@@ -35,31 +33,34 @@ struct OnboardingView: View {
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .frame(height: 498)
                 
-                // 인디케이터
                 DotIndicator(currentPage: onboardingVM.currentPage, totalPageCount: OnboardingData.pages.count)
                     .padding(.top, 15)
                 
-                // 인디케이터와 다음 버튼 사이 간격
                 Spacer()
                     .frame(height: 70)
                 
-                // 다음 버튼
                 OnboardingNextButton(title: onboardingVM.buttonTitle) {
-                    withAnimation(.easeInOut) {
+                    guard !isProcessing else { return }
+                    isProcessing = true
+                    withAnimation(.easeInOut(duration: 0.25)) {
                         let isCompleted = onboardingVM.buttonTapped()
                         if isCompleted {
+                            onboardingVM.reset() 
                             onboardingComplete()
                         }
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        isProcessing = false
                     }
                 }
                 .padding(.horizontal, 24)
                 
-                // 최하단 남은 절대 여백 (56px) 자동 유지용 Spacer
                 Spacer()
             }
             .ignoresSafeArea(.all)
         }
         .onAppear {
+            print("Onboarding appeared")
             onboardingVM.reset()
         }
     }
@@ -145,7 +146,7 @@ struct OnboardingCardRow: View {
         VStack(spacing: 0) {
             switch page.contentType {
             case .sharePlayIcon, .centerImage:
-
+                
                 // 1. 공통 대제목
                 headTitle
                 Spacer(minLength: 10)

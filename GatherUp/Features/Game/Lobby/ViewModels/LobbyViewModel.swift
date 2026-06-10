@@ -30,18 +30,15 @@ class LobbyViewModel: ObservableObject {
     // 타일 배열을 생성할 유저를 구분하기 위한 Bool값. triggerGameStart()시 지정됨.
     @Published var isHost = false
     
- 
+    // SharePlay GroupSession 상태를 관리하는 글로벌 매니저
+    private var manager = SharePlayManager.shared
     
     //로비 기본 상태
-    @Published var lobbyState: LobbyState = .initial
-    
+    @Published var lobbyState: LobbyState
     //닉네임 필드 표시 관리
     @Published var isNicknameInputPresented = false
     
     // MARK: Private Dependencies
-    
-    // SharePlay GroupSession 상태를 관리하는 글로벌 매니저
-    private var manager = SharePlayManager.shared
     
     // Combine 구독 생명주기 관리
     private var cancellables = Set<AnyCancellable>()
@@ -50,8 +47,9 @@ class LobbyViewModel: ObservableObject {
     // MARK: Session Observation
     
     init() {
-        // SharePlayManager가 감지한 내 기기의 세션 참가 상태를 구독
-        // 공유 상태는 아니지만, 값이 true가 되면 로비 화면으로 이동하기 위해 필요함.
+        
+        self.lobbyState = manager.lobbyState
+        
         manager.$isSessionJoined
             .receive(on: DispatchQueue.main)
             .sink { [weak self] isJoined in
@@ -79,7 +77,6 @@ class LobbyViewModel: ObservableObject {
             }
             .store(in: &cancellables)
         
-        //로비 상태 변화 감지
         manager.$lobbyState
             .receive(on: DispatchQueue.main)
             .sink{ [weak self] state in
@@ -114,6 +111,8 @@ class LobbyViewModel: ObservableObject {
         guard let session = manager.currentSession else{return}
         let myID = session.localParticipant.id
         
+        lobbyState = manager.lobbyState
+        
         guard !lobbyState.slots.contains(where: {$0.player?.id == myID}) else{return}
         guard !lobbyState.spectators.contains(where: {$0.id == myID}) else{return}
         if lobbyState.isFull {
@@ -138,31 +137,32 @@ class LobbyViewModel: ObservableObject {
     func confirmNickname(_ nickname: String) {
         guard let session = manager.currentSession else { return }
         
-        let myID = session.localParticipant.id
-        
         let player = LobbyPlayer(
-            id: myID,
+            id: session.localParticipant.id,
             nickname: nickname
         )
         
-        if let index = lobbyState.slots.firstIndex(where: { $0.player == nil }) {
-            lobbyState.slots[index].player = player
-        }
+        print("confirmNickname", player.nickname, "activeParticipants:", session.activeParticipants.count)
         
         isNicknameInputPresented = false
         
-        let packet = GatherUpState(
-            currentStatus: .lobby,
-            flippedTileID: nil,
-            redScore: 0,
-            blueScore: 0,
-            initialTiles: nil,
-            lobbyState: lobbyState
-        )
-        
-        SharePlayManager.shared.send(packet)
+        if session.activeParticipants.count == 1 {
+            
+            lobbyState.addPlayer(player)
+            manager.lobbyState = lobbyState
+            
+            let packet = GatherUpState(
+                currentStatus: .lobby,
+                flippedTileID: nil,
+                redScore: 0,
+                blueScore: 0,
+                initialTiles: nil,
+                lobbyState: lobbyState
+            )
+            print("로비 상태 발신", player, lobbyState.slots)
+            SharePlayManager.shared.send(packet)
+        }
+        else { manager.sendLobbyJoinRequest(LobbyJoinRequest(player: player)) }
     }
     
 }
-//
-

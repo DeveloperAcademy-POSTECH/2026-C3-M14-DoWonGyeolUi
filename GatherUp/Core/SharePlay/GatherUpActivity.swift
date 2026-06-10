@@ -50,3 +50,6 @@ struct GatherUpActivity: GroupActivity {
         return metadata
     }
 }
+struct LobbyJoinRequest: Codable {
+    let player: LobbyPlayer
+}
