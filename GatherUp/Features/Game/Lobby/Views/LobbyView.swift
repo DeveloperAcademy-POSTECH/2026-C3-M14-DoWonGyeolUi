@@ -12,6 +12,7 @@ import SwiftUI
 //MARK: - LobbyView
 struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
+    @State private var isInviteGuidePresented = false
     
     // 음소거 여부를 불러오기 위한 상태 변수
     @State private var soundManager = SoundManager.instance
@@ -113,6 +114,26 @@ struct LobbyView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            if lobbyVM.isSpectatorEntryModalPresented {
+                Color.black
+                    .opacity(0.45)
+                    .ignoresSafeArea()
+                
+                SpectatorEntryModalView(
+                    onEnterAsSpectator: { lobbyVM.isSpectatorEntryModalPresented = false }
+                )
+                
+            }
+            if isInviteGuidePresented {
+                Color.black
+                    .opacity(0.45)
+                    .ignoresSafeArea()
+                
+                InviteGuideModalView {
+                    isInviteGuidePresented = false
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            }
         }
         .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
@@ -149,7 +170,7 @@ struct LobbyView: View {
             
             else { UIDevice.current.setValue(UIInterfaceOrientation.landscapeRight.rawValue, forKey: "orientation")
             }
-                lobbyVM.handleLobbyEntry()
+            lobbyVM.handleLobbyEntry()
         }
     }
 }
@@ -201,13 +222,13 @@ private extension LobbyView{
             Spacer()
             //초대하기 버튼 액션 -> 게임 시작으로 연결해 두었음. 수정 필요.
             HStack(spacing: 10){
-                Button(action: {print("Invite is handled from FaceTime UI")}) {
+                Button(action: {
+                    isInviteGuidePresented = true
+                }) {
                     HStack(spacing: 8) {
                         Image(systemName: "plus.circle.fill")
-                        //play.circle, play.circle.fill, play.fill
-                        Text("초대하기")
+                        Text("초대 방법")
                     }
-                    //.font(.system(size: 22, weight: .bold))
                     .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
                     .foregroundColor(Color.orange08)
                     .frame(width: 125, height: 48)
