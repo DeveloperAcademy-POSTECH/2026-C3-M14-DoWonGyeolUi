@@ -36,7 +36,10 @@ final class SoundManager {
             try session.setCategory(
                 .playAndRecord,
                 mode: .default,
-                options: [.mixWithOthers]
+                options: [.mixWithOthers,
+                          .allowBluetoothHFP,
+                          .allowBluetoothA2DP
+                ]
             )
             
             try session.setActive(true)
