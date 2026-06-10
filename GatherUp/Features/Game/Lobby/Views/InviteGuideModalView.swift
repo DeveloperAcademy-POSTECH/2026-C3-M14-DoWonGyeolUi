@@ -51,17 +51,17 @@ struct InviteGuideModalView: View {
 // MARK: Preview
 #Preview(traits: .landscapeRight) {
     ZStack {
-            Color("sand_02")
-                .ignoresSafeArea()
-            
-            Color.black
-                .opacity(0.45)
-                .ignoresSafeArea()
-            
-            InviteGuideModalView {
-                print("닫기")
-            }
+        Color("sand_02")
+            .ignoresSafeArea()
+        
+        Color.black
+            .opacity(0.45)
+            .ignoresSafeArea()
+        
+        InviteGuideModalView {
+            print("닫기")
         }
+    }
 }
 
 //MARK: LobbyView에서 해야할 수정사항
@@ -71,12 +71,12 @@ struct InviteGuideModalView: View {
 //
 //struct LobbyView: View {
 //    @ObservedObject var lobbyVM: LobbyViewModel
-//    
+//
 //    @State private var soundManager = SoundManager.instance
-//    
+//
 //    // 초대 방법 모달 표시 여부
 //    @State private var isInviteGuidePresented = false
-//    
+//
 //    var body: some View {
 //        ...
 //    }
@@ -104,7 +104,7 @@ struct InviteGuideModalView: View {
 //    Color.black
 //        .opacity(0.45)
 //        .ignoresSafeArea()
-//    
+//
 //    InviteGuideModalView {
 //        isInviteGuidePresented = false
 //    }
