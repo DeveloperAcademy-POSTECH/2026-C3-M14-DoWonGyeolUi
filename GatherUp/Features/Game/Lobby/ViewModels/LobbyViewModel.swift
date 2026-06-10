@@ -34,8 +34,7 @@ class LobbyViewModel: ObservableObject {
     private var manager = SharePlayManager.shared
     
     //로비 기본 상태
-    @Published var lobbyState: LobbyState = .initial
-    
+    @Published var lobbyState: LobbyState
     //닉네임 필드 표시 관리
     @Published var isNicknameInputPresented = false
     
