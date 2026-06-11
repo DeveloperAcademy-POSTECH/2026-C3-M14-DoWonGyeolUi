@@ -32,7 +32,7 @@ class LobbyViewModel: ObservableObject {
     
     // SharePlay GroupSession 상태를 관리하는 글로벌 매니저
     private var manager = SharePlayManager.shared
-    
+  
     //로비 기본 상태
     @Published var lobbyState: LobbyState
     //닉네임 필드 표시 관리

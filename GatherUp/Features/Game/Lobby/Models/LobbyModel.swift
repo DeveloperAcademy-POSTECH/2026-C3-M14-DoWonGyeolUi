@@ -37,10 +37,9 @@ struct LobbySlot: Codable, Identifiable {
 struct LobbyState :Codable {
     
     var slots: [LobbySlot]
-    //플레이어는 LobbySlot이 들고 있기 때문에 필요하지 않음.
+    
     var spectators: [LobbySpectator]
     
-    //모든 슬롯에 참가자가 존재하는지 검사.
     var isFull: Bool {
         return slots.allSatisfy {!$0.isEmpty}
     }

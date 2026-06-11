@@ -154,6 +154,35 @@ class SharePlayManager: ObservableObject {
                 self.send(packet)
             }
         }
+        
+        session.$activeParticipants
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] activeParticipants in
+                guard let self = self else { return }
+                guard self.isHost else { return }
+                
+                let activeIDs = Set(
+                    activeParticipants.map{$0.id} + [session.localParticipant.id]
+                )
+                
+                let oldSpectators = self.lobbyState.spectators
+                
+                self.lobbyState.spectators.removeAll { spectator in !activeIDs.contains(spectator.id) }
+                
+                guard oldSpectators.count != self.lobbyState.spectators.count else { return }
+                
+                let packet = GatherUpState(
+                    currentStatus: self.currentStatus,
+                    flippedTileID: nil,
+                    redScore: 0,
+                    blueScore: 0,
+                    initialTiles: nil,
+                    lobbyState: self.lobbyState
+                )
+                self.send(packet)
+            }
+            .store(in: &cancellables)
+        
     }
     
     //SharePlayManager에 메시지 송신
