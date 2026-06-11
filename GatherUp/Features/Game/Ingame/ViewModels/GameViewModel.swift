@@ -156,13 +156,13 @@ class GameViewModel: ObservableObject {
         spectatorToastTask = Task {
             try? await Task.sleep(nanoseconds: 1_500_000_000 )
             
+            guard !Task.isCancelled else { return }
+            
             DispatchQueue.main.async {
                 self.isSpectatorInteractionBlockedToastPresented = false
             }
-           
+            
         }
-        
-    
     }
     
     // 재시작 패킷 전송 및 화면 상태 업데이트
