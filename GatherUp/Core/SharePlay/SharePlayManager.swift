@@ -166,18 +166,29 @@ class SharePlayManager: ObservableObject {
                 let activeIDs = Set(
                     activeParticipants.map{$0.id} + [session.localParticipant.id]
                 )
+                let oldSpectatorIDs = self.lobbyState.spectators.map{$0.id}
+                let oldPlayerIDs = self.lobbyState.slots.map{ $0.player?.id }
                 
-                let oldSpectators = self.lobbyState.spectators
+                self.lobbyState.spectators.removeAll {
+                    spectator in
+                    !activeIDs.contains(spectator.id)
+                }
                 
-                self.lobbyState.spectators.removeAll { spectator in !activeIDs.contains(spectator.id) }
-                
-                for index in self.lobbyState.slots.indices {
+                for index in
+                        self.lobbyState.slots.indices {
                     if let player = self.lobbyState.slots[index].player,
                        !activeIDs.contains(player.id) {
                         self.lobbyState.slots[index].player = nil
                     }
                 }
                 
+                let newSpectatorIDs = self.lobbyState.spectators.map{$0.id}
+                let newPlayerIDs = self.lobbyState.slots.map{ $0.player?.id }
+                
+                guard oldSpectatorIDs != newSpectatorIDs ||
+                      oldPlayerIDs != newPlayerIDs
+                else { return }
+                    
                 let packet = GatherUpState(
                     currentStatus: self.currentStatus,
                     flippedTileID: nil,
