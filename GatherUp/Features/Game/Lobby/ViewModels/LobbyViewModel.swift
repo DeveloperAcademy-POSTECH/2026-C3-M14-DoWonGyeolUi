@@ -118,7 +118,8 @@ class LobbyViewModel: ObservableObject {
             redScore: 0,
             blueScore: 0,
             initialTiles: nil,
-            lobbyState: nil
+            lobbyState: nil,
+            hostID: manager.fixedHostID
         )
         SharePlayManager.shared.send(packet)
     }
@@ -146,7 +147,9 @@ class LobbyViewModel: ObservableObject {
                 redScore: 0,
                 blueScore: 0,
                 initialTiles: nil,
-                lobbyState: lobbyState
+                lobbyState: lobbyState,
+                hostID: manager.fixedHostID
+                
             )
             manager.send(packet)
         }
@@ -171,6 +174,7 @@ class LobbyViewModel: ObservableObject {
             manager.sendLobbyJoinRequest(LobbyJoinRequest(player: player))
             return
         }
+        manager.fixHostIfNeeded(myID)
         
         if lobbyState.isFull {
             
@@ -188,7 +192,8 @@ class LobbyViewModel: ObservableObject {
             redScore: 0,
             blueScore: 0,
             initialTiles: nil,
-            lobbyState: lobbyState
+            lobbyState: lobbyState,
+            hostID: manager.fixedHostID
         )
         manager.send(packet)
     }

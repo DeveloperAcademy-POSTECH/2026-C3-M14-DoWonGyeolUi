@@ -196,7 +196,7 @@ struct OnboardingCardRow: View {
                 // 4. 설명 하단 문구
                 VStack(spacing: 4) {
                     highliteTextAndbodyText(page.highlightText, "버튼을 누르면")
-                    bodyText("대기실로 바로 입장합니다.")
+                    bodyText("대기실로 입장합니다.")
                         .padding(.bottom, 20)
                     bodyText("이제 게임을 함께 즐겨보세요!")
                 }
