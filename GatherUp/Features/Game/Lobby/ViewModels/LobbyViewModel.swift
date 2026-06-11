@@ -38,6 +38,8 @@ class LobbyViewModel: ObservableObject {
     //닉네임 필드 표시 관리
     @Published var isNicknameInputPresented = false
     
+    @Published var isSpectatorEntryModalPresented = false
+    
     // MARK: Private Dependencies
     
     // Combine 구독 생명주기 관리
@@ -49,7 +51,7 @@ class LobbyViewModel: ObservableObject {
     init() {
         
         self.lobbyState = manager.lobbyState
-        
+     
         manager.$isSessionJoined
             .receive(on: DispatchQueue.main)
             .sink { [weak self] isJoined in
@@ -119,6 +121,8 @@ class LobbyViewModel: ObservableObject {
             
             let spectator = LobbySpectator(id: myID)
             lobbyState.addSpectator(spectator)
+            
+            isSpectatorEntryModalPresented = true
             
             let packet = GatherUpState(
                 currentStatus: .lobby,

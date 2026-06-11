@@ -71,11 +71,3 @@ struct LobbyNicknameView: View {
 #Preview(traits: .landscapeRight){
     LobbyNicknameView(lobbyVM: LobbyViewModel())
 }
-
-// MARK: 설정버튼 action 주석 해제 시 - LobbyViewModel에 있어야 하는 함수
-
-
-
-// MARK: LobbyView에서 dim+모달 띄우려면
-//로비뷰의 가장 바깥 Zstack안에 가장 마지막 레이어로 아래 코드 추가
-
