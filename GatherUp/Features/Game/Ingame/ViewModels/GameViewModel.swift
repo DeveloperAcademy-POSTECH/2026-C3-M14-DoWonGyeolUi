@@ -6,7 +6,7 @@ import GroupActivities
 // 게임 상태 및 비즈니스 로직 관리 뷰 모델
 class GameViewModel: ObservableObject {
     
-    private var isPlayer: Bool {
+    var isPlayer: Bool {
         
         let manager = SharePlayManager.shared
         
@@ -18,6 +18,8 @@ class GameViewModel: ObservableObject {
             slot.player?.id == myID
         }
     }
+    @Published var isSpectatorInteractionBlockedToastPresented = false
+    private var spectatorToastTask: Task< Void, Never >?
     
     @Published var tiles: [GameTile] = []
     @Published var timeRemaining: Double = 3.0 // TODO: 다시 30초로 변경해야함
@@ -144,6 +146,23 @@ class GameViewModel: ObservableObject {
             tiles[index].color = tiles[index].color.toggled
         }
         sendFlipEvent(id)
+    }
+    
+    func showSpectatorInteractionBlockedToast() {
+        
+        spectatorToastTask?.cancel()
+        isSpectatorInteractionBlockedToastPresented = true
+        
+        spectatorToastTask = Task {
+            try? await Task.sleep(nanoseconds: 1_500_000_000 )
+            
+            guard !Task.isCancelled else { return }
+            
+            DispatchQueue.main.async {
+                self.isSpectatorInteractionBlockedToastPresented = false
+            }
+            
+        }
     }
     
     // 재시작 패킷 전송 및 화면 상태 업데이트
