@@ -304,10 +304,14 @@ struct SlotView: View{
     var displayState: LobbySlotDisplayState {
         checkDisplaySlotState(for: slot)
     }
-    var profileImage: some View { Image(slot.team == .red ? "redProfile" : "blueProfile")
-            .resizable()
-            .scaledToFit()
-            .frame(width: avatarSize * 0.8)
+    var profileImage: some View {
+        LottieView(
+            animationName: slot.team == .red
+            ? "red-team"
+            : "Wink_blue"
+        )
+        .frame(width: avatarSize, height: avatarSize)
+        .clipShape(Circle())
     }
     struct MeBadge: View {
         let color: Color
@@ -344,6 +348,19 @@ struct SlotView: View{
                         else if displayState == .occupied {
                             profileImage
                         }
+                        else if displayState == .empty {
+                            
+                            Image(
+                                slot.team == .red
+                                ? "red-team-wait"
+                                : "blue-team-wait"
+                            )
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: avatarSize, height: avatarSize)
+                            .opacity(0.5)
+
+                        }
                     }
                     .overlay(alignment: .topTrailing) {
                         if displayState == .mine {
@@ -357,7 +374,7 @@ struct SlotView: View{
                 .font(.custom("TmoneyRoundWind-ExtraBold", size: 12))
                 .foregroundColor(nicknameColor)
         }
-        .opacity(displayState == .empty ? 0.35 : 1)
+//        .opacity(displayState == .empty ? 0.35 : 1)
         
     }
 }

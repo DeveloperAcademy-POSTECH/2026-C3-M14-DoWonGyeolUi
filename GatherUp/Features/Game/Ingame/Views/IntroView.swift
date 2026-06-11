@@ -45,7 +45,7 @@ struct IntroView: View {
                     switch viewModel.currentPhase {
                     case .title:
                         Text("타일을 뒤집어라!")
-                            .font(.system(size: 60, weight: .black, design: .rounded))
+                            .font(.custom("TmoneyRoundWind-ExtraBold", size: 60))
                             .foregroundColor(.white)
                             .shadow(color: .timerText, radius: 2, x: 4, y: 4)
                             .shadow(color: .timerText, radius: 2, x: -4, y: 4)
@@ -55,23 +55,48 @@ struct IntroView: View {
                             .transition(.opacity)
                         
                     case .rules:
-                        HStack(spacing: 16) {
-                            Circle()
-                                .fill(Color.timerText)
-                                .frame(width: 48, height: 48)
-                                .overlay(Text("1").font(.system(size: 24, weight: .bold)).foregroundColor(.white))
+                        ZStack {
                             
-                            Text("시간 안에 더 많은 타일을 차지한 팀이 승리")
-                                .font(.system(size: 28, weight: .bold))
-                                .foregroundColor(.timerText)
+                            HStack(spacing: 16) {
+                                //                                Circle()
+                                //                                    .fill(Color.timerText)
+                                //                                    .frame(width: 48, height: 48)
+                                //                                    .overlay(
+                                //                                        Text("1")
+                                //                                            .font(.system(size: 24, weight: .bold))
+                                //                                            .foregroundColor(.white)
+                                //                                    )
+                                
+                                //
+                                Text("시간 안에 더 많은 타일을 차지한 팀이 승리")
+                                    .font(.custom("TmoneyRoundWind-ExtraBold", size: 28))
+                                    .foregroundColor(.timerText)
+                            }
+                            .padding(.leading, 60)
+                            .padding(.trailing, 64)
+                            .padding(.vertical, 20)
+                            .background(Color.white)
+                            .cornerRadius(50)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 50)
+                                    .stroke(Color.timerText, lineWidth: 6)
+                            )
+                            .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 5)
+                            
+                            VStack {
+                                Spacer()
+                                
+                                HStack {
+                                    Spacer()
+                                    LottieView(animationName: "FlippingCharacter")
+                                        .frame(width: 120, height: 120)
+                                        .scaleEffect(0.65)
+                                        .padding(.trailing, 3 )
+                                        .padding(.bottom, 30)
+                                }
+                            }
                         }
-                        .padding(.leading, 12)
-                        .padding(.trailing, 32)
-                        .padding(.vertical, 12)
-                        .background(Color.white)
-                        .cornerRadius(50)
-                        .overlay(RoundedRectangle(cornerRadius: 50).stroke(Color.timerText, lineWidth: 6))
-                        .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 5)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .transition(.scale(scale: 0.8).combined(with: .opacity))
                         
                     case .countdown:

@@ -59,6 +59,7 @@ struct RouletteScore: View {
     
     var body: some View {
         GeometryReader { geo in
+            
             VStack(spacing: 0) {
                 ForEach(0..<digits.count, id: \.self) { index in
                     Text(String(format: "%02d", digits[index]))
@@ -81,13 +82,57 @@ struct RouletteScore: View {
     }
 }
 
+// 반만 잘라주는 마스크
+struct BottomOnlyMask: Shape {
+    var isLoser: Bool = false
+    
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        
+        let heightRatio: CGFloat = isLoser ? 1.27 : 1.1
+        let yOffset: CGFloat = isLoser ? -44 : -20
+        
+        path.addEllipse(
+            in: CGRect(
+                x: 0,
+                y: yOffset,
+                width: rect.width,
+                height: rect.height * heightRatio
+            )
+        )
+        
+        return path
+    }
+}
+
+//loser 전용 (위로 날아가는 거 고려한 여유 mask)
+struct BottomOnlyMaskForLoser: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        
+        path.addEllipse(
+            in: CGRect(
+                x: 0,
+                y: -30,
+                width: rect.width,
+                height: rect.height * 1.2
+            )
+        )
+        
+        return path
+    }
+}
+
 struct TeamScoreUI: View {
     let teamName: String
     let imageName: String
     let score: Int
     let isSpinning: Bool
-    let isLeft: Bool    
+    let isLeft: Bool
     let isLoser: Bool
+    let isTie: Bool // 무승부 여부
+    let isRevealed: Bool
+    
     
     var body: some View {
         HStack(spacing: 30) {
@@ -103,19 +148,45 @@ struct TeamScoreUI: View {
         }
     }
     
+    private var characterView: some View {
+        Group {
+            if !isRevealed {
+                LottieView(animationName: isLeft ? "red-team" : "Wink_blue")
+            }
+            else if isTie {
+                LottieView(animationName: isLeft ? "red-team" : "Wink_blue")
+            }
+            else if isLoser {
+                LottieView(animationName: isLeft ? "Lose_red" : "Lose_blue")
+            }
+            else {
+                LottieView(animationName: isLeft ? "Win_red" : "Win_blue")
+            }
+        }
+        .frame(width: 90, height: 90)
+    }
+    
     var profileSection: some View {
         ZStack(alignment: .bottom) {
-            Circle()
-                .fill(Color.white.opacity(0.8))
-                .frame(width: 100, height: 100)
-                .overlay(
-                    Image(imageName)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 100, height: 100)
-                )
+            
+            ZStack {
+                // 흰색 배경 원은 제자리에 고정합니다.
+                Circle()
+                    .fill(Color.white.opacity(0.8))
+                
+                characterView
+                    .offset(y: isLoser ? -70 : 0)
+                    .mask(
+                        BottomOnlyMask(isLoser: isLoser)
+                        
+                            .frame(width: isLoser ? 290 : 100, height: isLoser ? 208 : 125)
+                            .offset(y: isLoser ? -90 : 0)
+                    )
+            }
+            .frame(width: 100, height: 100)
+            
             Text(teamName)
-                .font(.system(size: 18, weight: .bold))
+                .font(.custom("TmoneyRoundWind-ExtraBold", size: 18))
                 .foregroundColor(isLeft ? .redTile : .blueTile)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 8)
@@ -160,17 +231,30 @@ struct ScoreView: View {
                 let redScale: CGFloat = viewModel.isRevealed ? (redWins ? 1.4 : (isTie ? 1.2 : 1.0)) : 1.0
                 let blueScale: CGFloat = viewModel.isRevealed ? (blueWins ? 1.4 : (isTie ? 1.2 : 1.0)) : 1.0
                 
+                
+                
                 ZStack {
                     Color.black.opacity(0.4)
+                        .ignoresSafeArea()
                     ZStack {
                         // 청팀
                         ZStack {
                             BannerShape(splitRatio: splitRatio, isLeft: false)
                                 .fill(Color.blueTile)
                                 .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 4)
-                            TeamScoreUI(teamName: "청팀", imageName: "blueProfile", score: viewModel.blueScore, isSpinning: viewModel.isSpinning, isLeft: false, isLoser: viewModel.isRevealed && !blueWins && redWins)
-                                .scaleEffect(blueScale)
-                                .position(x: geo.size.width * splitRatio + geo.size.width * (1 - splitRatio) / 2, y: blueHeight / 2)
+                            TeamScoreUI(
+                                teamName: "청팀",
+                                imageName: "blueProfile",
+                                score: viewModel.blueScore,
+                                isSpinning: viewModel.isSpinning,
+                                isLeft: false,
+                                isLoser: viewModel.isRevealed && !blueWins && !isTie,
+                                isTie: isTie,
+                                isRevealed: viewModel.isRevealed
+                            )
+                            
+                            .scaleEffect(blueScale)
+                            .position(x: geo.size.width * splitRatio + geo.size.width * (1 - splitRatio) / 2, y: blueHeight / 2)
                         }
                         .frame(width: geo.size.width, height: blueHeight)
                         .offset(x: viewModel.isBannerEntered ? 0 : geo.size.width)
@@ -182,16 +266,27 @@ struct ScoreView: View {
                             BannerShape(splitRatio: splitRatio, isLeft: true)
                                 .fill(Color.redTile)
                                 .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 4)
-                            TeamScoreUI(teamName: "홍팀", imageName: "redProfile", score: viewModel.redScore, isSpinning: viewModel.isSpinning, isLeft: true, isLoser: viewModel.isRevealed && !redWins && blueWins)
-                                .scaleEffect(redScale)
-                                .position(x: geo.size.width * (splitRatio / 2), y: redHeight / 2)
+                            TeamScoreUI(
+                                teamName: "홍팀",
+                                imageName: "redProfile",
+                                score: viewModel.redScore,
+                                isSpinning: viewModel.isSpinning,
+                                isLeft: true,
+                                isLoser: viewModel.isRevealed && !redWins && !isTie,
+                                isTie: isTie,
+                                isRevealed: viewModel.isRevealed
+                            )
+                            
+                            .scaleEffect(redScale)
+                            .position(x: geo.size.width * (splitRatio / 2), y: redHeight / 2)
                         }
                         .frame(width: geo.size.width, height: redHeight)
                         .offset(x: viewModel.isBannerEntered ? 0 : -geo.size.width)
                         .zIndex(redWins ? 1 : 0)
                         .animation(.spring(response: 0.38, dampingFraction: 0.55), value: viewModel.isRevealed)
                     }
-                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    //                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
                 }
             }
             .ignoresSafeArea()
@@ -205,7 +300,7 @@ struct ScoreView: View {
             ZStack {
                 VStack {
                     Text("최종결과")
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.custom("TmoneyRoundWind-ExtraBold", size: 20))
                         .foregroundColor(.white)
                         .padding(.top, 16)
                     Spacer()
@@ -244,6 +339,9 @@ struct ScoreView: View {
         .onAppear {
             SoundManager.instance.pauseSound()
         }
+        .ignoresSafeArea()
+        
+        .compositingGroup()
     }
 }
 
