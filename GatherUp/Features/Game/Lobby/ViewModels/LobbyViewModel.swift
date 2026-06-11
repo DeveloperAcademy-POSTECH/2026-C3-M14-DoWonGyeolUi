@@ -32,7 +32,7 @@ class LobbyViewModel: ObservableObject {
     
     // SharePlay GroupSession 상태를 관리하는 글로벌 매니저
     private var manager = SharePlayManager.shared
-  
+    
     //로비 기본 상태
     @Published var lobbyState: LobbyState
     //닉네임 필드 표시 관리
@@ -160,36 +160,37 @@ class LobbyViewModel: ObservableObject {
         let myID = session.localParticipant.id
         lobbyState = manager.lobbyState
         
-        if lobbyState.isFull {
-            let spectator = LobbySpectator(id: myID)
-            lobbyState.addSpectator(spectator)
-            
-            manager.lobbyState = lobbyState
-            
-            let packet = GatherUpState(
-                currentStatus: .lobby,
-                flippedTileID: nil,
-                redScore: 0,
-                blueScore: 0,
-                initialTiles: nil,
-                lobbyState: lobbyState
-            )
-            manager.send(packet)
-            
-            isNicknameInputPresented = false
-            isSpectatorEntryModalPresented = true
-            
-            return
-        }
-        
         let player = LobbyPlayer(
             id: myID,
             nickname: nickname
         )
-        print("confirmNickname", player.nickname, "activeParticipants:", session.activeParticipants.count)
         
         isNicknameInputPresented = false
-        manager.sendLobbyJoinRequest(LobbyJoinRequest(player: player))
+        
+        guard manager.isHost else {
+            manager.sendLobbyJoinRequest(LobbyJoinRequest(player: player))
+            return
+        }
+        
+        if lobbyState.isFull {
+            
+            lobbyState.addSpectator(LobbySpectator(id: myID))
+            isSpectatorEntryModalPresented = true
+        } else {
+            lobbyState.addPlayer(player)
+        }
+        
+        manager.lobbyState = lobbyState
+        
+        let packet = GatherUpState(
+            currentStatus: .lobby,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil,
+            lobbyState: lobbyState
+        )
+        manager.send(packet)
     }
     
 }
