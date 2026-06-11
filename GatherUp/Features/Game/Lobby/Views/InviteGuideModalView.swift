@@ -84,29 +84,9 @@ struct InviteGuideModalView: View {
 //
 //2. 초대 방법 버튼 action 수정
 //
-//Button(action: {
-//    isInviteGuidePresented = true
-//}) {
-//    HStack(spacing: 8) {
-//        Image(systemName: "plus.circle.fill")
-//        Text("초대 방법")
-//    }
-//    .font(.custom("TmoneyRoundWind-ExtraBold", size: 16))
-//    .foregroundColor(Color.orange08)
-//    .frame(width: 125, height: 48)
-//    .background(Color(hex: "F9D68F"))
-//    .cornerRadius(16)
+
 //}
 //
 //3. LobbyView의 ZStack 안에 모달 추가
 //
-//if isInviteGuidePresented {
-//    Color.black
-//        .opacity(0.45)
-//        .ignoresSafeArea()
-//
-//    InviteGuideModalView {
-//        isInviteGuidePresented = false
-//    }
-//    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-//}
+
