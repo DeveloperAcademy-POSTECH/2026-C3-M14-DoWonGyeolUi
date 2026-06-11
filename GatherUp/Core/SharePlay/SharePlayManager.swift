@@ -75,8 +75,8 @@ class SharePlayManager: ObservableObject {
                             let packet = GatherUpState(
                                 currentStatus: self.currentStatus,
                                 flippedTileID: nil,
-                                redScore: 0,
-                                blueScore: 0,
+                                redScore: self.redScore,
+                                blueScore: self.blueScore,
                                 initialTiles: nil,
                                 lobbyState: self.lobbyState
                             )
@@ -174,8 +174,8 @@ class SharePlayManager: ObservableObject {
                 let packet = GatherUpState(
                     currentStatus: self.currentStatus,
                     flippedTileID: nil,
-                    redScore: 0,
-                    blueScore: 0,
+                    redScore: self.redScore,
+                    blueScore: self.blueScore,
                     initialTiles: nil,
                     lobbyState: self.lobbyState
                 )
