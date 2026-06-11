@@ -250,7 +250,7 @@ struct GameView: View {
                 .ignoresSafeArea()
             
             Text("게임 종료!")
-                .font(.system(size: 80, weight: .black))
+                .font(.custom("TmoneyRoundWind-ExtraBold", size: 80))
                 .foregroundColor(.white)
                 .shadow(color: .progressBottom, radius: 2, x:  3, y:  0)
                 .shadow(color: .progressBottom, radius: 2, x: -3, y:  0)
