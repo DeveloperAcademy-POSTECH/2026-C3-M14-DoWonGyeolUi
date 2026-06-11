@@ -122,7 +122,7 @@ class GameViewModel: ObservableObject {
             redScore: 0,
             blueScore: 0,
             initialTiles: nil,
-            lobbyState: nil
+            lobbyState: nil,
         )
         
         SharePlayManager.shared.send(packet)
@@ -175,7 +175,7 @@ class GameViewModel: ObservableObject {
             redScore: 0,
             blueScore: 0,
             initialTiles: restartTiles,
-            lobbyState: nil
+            lobbyState: nil,
         )
         SharePlayManager.shared.send(packet)
         

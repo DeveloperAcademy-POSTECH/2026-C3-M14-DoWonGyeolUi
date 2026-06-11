@@ -24,17 +24,23 @@ class SharePlayManager: ObservableObject {
     var myID: UUID? {
         currentSession?.localParticipant.id
     }
-    var hostID: UUID? {
-        guard let currentSession else { return nil }
-        
-        return(Array(currentSession.activeParticipants) + [currentSession.localParticipant])
-            .map (\.id)
-            .sorted{ $0.uuidString < $1.uuidString}
-            .first
-    }
+   
+    @Published private(set) var fixedHostID: UUID?
+    
     var isHost: Bool {
-        guard let myID, let hostID else { return false }
-        return myID == hostID
+        guard let myID else { return false }
+        
+        if let fixedHostID {
+            return myID == fixedHostID
+        }
+       
+        guard let currentSession else { return false }
+        return currentSession.activeParticipants.count == 1
+    }
+    
+    func fixHostIfNeeded(_ hostID: UUID) {
+        guard fixedHostID == nil else { return }
+        fixedHostID = hostID
     }
     
     // SharePlay 세션이 실제로 “참여 완료 상태”인지 나타내는 flag
@@ -62,8 +68,23 @@ class SharePlayManager: ObservableObject {
                         
                         // GroupSession이 정상적으로 연결(.joined)되었을 때
                         if state == .joined {
-                            if !session.activeParticipants.isEmpty {
                                 self.isSessionJoined = true
+                        
+                            if session.activeParticipants.count == 1 {
+                                self.fixHostIfNeeded(session.localParticipant.id)
+                                
+                                let packet = GatherUpState(
+                                    currentStatus: self.currentStatus,
+                                    flippedTileID: nil,
+                                    redScore: self.redScore,
+                                    blueScore: self.blueScore,
+                                    initialTiles: nil,
+                                    lobbyState: self.lobbyState,
+                                    hostID: self.fixedHostID
+                                )
+                                
+                                self.send(packet)
+                        
                             }
                         }
                         // 세션이 종료되었거나 시스템에 의해 무효화된 경우
@@ -79,7 +100,8 @@ class SharePlayManager: ObservableObject {
                                 redScore: self.redScore,
                                 blueScore: self.blueScore,
                                 initialTiles: nil,
-                                lobbyState: self.lobbyState
+                                lobbyState: self.lobbyState,
+                                hostID: nil
                             )
                             SharePlayManager.shared.send(packet)
                             
@@ -90,13 +112,13 @@ class SharePlayManager: ObservableObject {
                             self.messenger = nil
                             self.isSessionJoined = false // UI에서 로비/게임 상태 초기화
                             self.currentSession = nil // 이전 세션 참조 제거 (메모리/상태 정리)
-                            
+                            self.fixedHostID = nil
                         }
                     }
                     .store(in: &self.cancellables)
                 
-                session.join()
                 setupMessenger(for: session)
+                session.join()
             }
         }
     }
@@ -127,6 +149,9 @@ class SharePlayManager: ObservableObject {
                 self.flippedTileID = message.flippedTileID
                 self.redScore = message.redScore
                 self.blueScore = message.blueScore
+                if let hostID = message.hostID {
+                    self.fixHostIfNeeded(hostID)
+                }
                 if let lobbyState = message.lobbyState {
                     self.lobbyState = lobbyState
                 }
@@ -149,10 +174,11 @@ class SharePlayManager: ObservableObject {
                 let packet = GatherUpState(
                     currentStatus: .lobby,
                     flippedTileID: nil,
-                    redScore: 0,
-                    blueScore: 0,
+                    redScore: self.redScore,
+                    blueScore: self.blueScore,
                     initialTiles: nil,
-                    lobbyState: self.lobbyState
+                    lobbyState: self.lobbyState,
+                    hostID: self.fixedHostID
                 )
                 self.send(packet)
             }
@@ -196,7 +222,8 @@ class SharePlayManager: ObservableObject {
                     redScore: self.redScore,
                     blueScore: self.blueScore,
                     initialTiles: nil,
-                    lobbyState: self.lobbyState
+                    lobbyState: self.lobbyState,
+                    hostID: self.fixedHostID
                 )
                 self.send(packet)
             }
