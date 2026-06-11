@@ -183,9 +183,6 @@ private extension LobbyView{
     var topBar: some View{
         //var topBar some View{}
         HStack{
-            CircleIconButton(systemName: "chevron.left"){
-                print("Back tapped") //메인화면으로 이동으로 수정해야함
-            }
             Spacer()
             
             CircleIconButton(
@@ -196,7 +193,7 @@ private extension LobbyView{
                 soundManager.toggleMute()
             }
         }
-        .padding(.horizontal, 60)//48, 56 중에 고민 이 나으려나
+        .padding(.horizontal, 60)
         .padding(.top)
     }
     
