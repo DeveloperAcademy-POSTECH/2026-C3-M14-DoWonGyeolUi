@@ -121,9 +121,13 @@ class SharePlayManager: ObservableObject {
         joinRequestTask = Task {
             for await (request, _) in messenger.messages(of: LobbyJoinRequest.self) {
                 
-                guard self.lobbyState.slots.contains(where: { $0.player != nil }) else { continue }
+                if self.lobbyState.isFull {
+                    self.lobbyState.addSpectator(LobbySpectator(id: request.player.id))
+                }
                 
-                self.lobbyState.addPlayer(request.player)
+                else {
+                    self.lobbyState.addPlayer(request.player)
+                }
                 
                 let packet = GatherUpState(
                     currentStatus: .lobby,

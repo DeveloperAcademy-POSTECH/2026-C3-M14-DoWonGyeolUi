@@ -51,7 +51,7 @@ class LobbyViewModel: ObservableObject {
     init() {
         
         self.lobbyState = manager.lobbyState
-     
+        
         manager.$isSessionJoined
             .receive(on: DispatchQueue.main)
             .sink { [weak self] isJoined in
@@ -110,14 +110,21 @@ class LobbyViewModel: ObservableObject {
         SharePlayManager.shared.send(packet)
     }
     func handleLobbyEntry() {
+        
         guard let session = manager.currentSession else{return}
         let myID = session.localParticipant.id
+        
+        lobbyState = manager.lobbyState
+        
         guard !lobbyState.slots.contains(where: {$0.player?.id == myID}) else{return}
         guard !lobbyState.spectators.contains(where: {$0.id == myID}) else{return}
+        
         if lobbyState.isFull {
             
             let spectator = LobbySpectator(id: myID)
             lobbyState.addSpectator(spectator)
+            
+            manager.lobbyState = lobbyState
             
             isSpectatorEntryModalPresented = true
             
@@ -129,7 +136,7 @@ class LobbyViewModel: ObservableObject {
                 initialTiles: nil,
                 lobbyState: lobbyState
             )
-            SharePlayManager.shared.send(packet)
+            manager.send(packet)
         }
         else {
             isNicknameInputPresented = true
@@ -138,19 +145,18 @@ class LobbyViewModel: ObservableObject {
     func confirmNickname(_ nickname: String) {
         guard let session = manager.currentSession else { return }
         
-        let player = LobbyPlayer(
-            id: session.localParticipant.id,
-            nickname: nickname
-        )
+        let myID = session.localParticipant.id
+        lobbyState = manager.lobbyState
         
-        print("confirmNickname", player.nickname, "activeParticipants:", session.activeParticipants.count)
-        
-        isNicknameInputPresented = false
-        
-        if session.activeParticipants.count == 1 {
+        if lobbyState.isFull {
+            let spectator = LobbySpectator(id: myID)
+            lobbyState.addSpectator(spectator)
             
-            lobbyState.addPlayer(player)
             manager.lobbyState = lobbyState
+            
+            isNicknameInputPresented = false
+            isSpectatorEntryModalPresented = true
+            
             
             let packet = GatherUpState(
                 currentStatus: .lobby,
@@ -160,10 +166,20 @@ class LobbyViewModel: ObservableObject {
                 initialTiles: nil,
                 lobbyState: lobbyState
             )
-            print("로비 상태 발신", player, lobbyState.slots)
-            SharePlayManager.shared.send(packet)
+            manager.send(packet)
+            return
         }
-        else { manager.sendLobbyJoinRequest(LobbyJoinRequest(player: player)) }
+        
+        let player = LobbyPlayer(
+            id: myID,
+            nickname: nickname
+        )
+        
+        print("confirmNickname", player.nickname, "activeParticipants:", session.activeParticipants.count)
+        
+        isNicknameInputPresented = false
+        
+        manager.sendLobbyJoinRequest(LobbyJoinRequest(player: player))
     }
     
 }
