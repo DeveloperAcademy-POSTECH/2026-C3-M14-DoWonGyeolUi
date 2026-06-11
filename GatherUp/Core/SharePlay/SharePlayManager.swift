@@ -33,7 +33,8 @@ class SharePlayManager: ObservableObject {
             .first
     }
     var isHost: Bool {
-        myID == hostID
+        guard let myID, let hostID else { return false }
+        return myID == hostID
     }
     
     // SharePlay 세션이 실제로 “참여 완료 상태”인지 나타내는 flag
@@ -68,6 +69,20 @@ class SharePlayManager: ObservableObject {
                         // 세션이 종료되었거나 시스템에 의해 무효화된 경우
                         // (통화 종료, 강제 종료, 네트워크 끊김 등)
                         else if case .invalidated = state {
+                            
+                            let myID = session.localParticipant.id
+                            self.lobbyState.spectators.removeAll(where: { $0.id == myID })
+                            
+                            let packet = GatherUpState(
+                                currentStatus: self.currentStatus,
+                                flippedTileID: nil,
+                                redScore: self.redScore,
+                                blueScore: self.blueScore,
+                                initialTiles: nil,
+                                lobbyState: self.lobbyState
+                            )
+                            SharePlayManager.shared.send(packet)
+                            
                             receiveTask?.cancel()
                             joinRequestTask?.cancel()
                             self.joinRequestTask = nil
@@ -121,9 +136,15 @@ class SharePlayManager: ObservableObject {
         joinRequestTask = Task {
             for await (request, _) in messenger.messages(of: LobbyJoinRequest.self) {
                 
-                guard self.lobbyState.slots.contains(where: { $0.player != nil }) else { continue }
+                guard self.isHost else { continue }
                 
-                self.lobbyState.addPlayer(request.player)
+                if self.lobbyState.isFull {
+                    self.lobbyState.addSpectator(LobbySpectator(id: request.player.id))
+                }
+                
+                else {
+                    self.lobbyState.addPlayer(request.player)
+                }
                 
                 let packet = GatherUpState(
                     currentStatus: .lobby,
@@ -136,6 +157,51 @@ class SharePlayManager: ObservableObject {
                 self.send(packet)
             }
         }
+        
+        session.$activeParticipants
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] activeParticipants in
+                guard let self = self else { return }
+                guard self.isHost else { return }
+                
+                let activeIDs = Set(
+                    activeParticipants.map{$0.id} + [session.localParticipant.id]
+                )
+                let oldSpectatorIDs = self.lobbyState.spectators.map{$0.id}
+                let oldPlayerIDs = self.lobbyState.slots.map{ $0.player?.id }
+                
+                self.lobbyState.spectators.removeAll {
+                    spectator in
+                    !activeIDs.contains(spectator.id)
+                }
+                
+                for index in
+                        self.lobbyState.slots.indices {
+                    if let player = self.lobbyState.slots[index].player,
+                       !activeIDs.contains(player.id) {
+                        self.lobbyState.slots[index].player = nil
+                    }
+                }
+                
+                let newSpectatorIDs = self.lobbyState.spectators.map{$0.id}
+                let newPlayerIDs = self.lobbyState.slots.map{ $0.player?.id }
+                
+                guard oldSpectatorIDs != newSpectatorIDs ||
+                oldPlayerIDs != newPlayerIDs
+                else { return }
+                
+                let packet = GatherUpState(
+                    currentStatus: self.currentStatus,
+                    flippedTileID: nil,
+                    redScore: self.redScore,
+                    blueScore: self.blueScore,
+                    initialTiles: nil,
+                    lobbyState: self.lobbyState
+                )
+                self.send(packet)
+            }
+            .store(in: &cancellables)
+        
     }
     
     //SharePlayManager에 메시지 송신

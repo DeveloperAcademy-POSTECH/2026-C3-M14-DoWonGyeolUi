@@ -13,6 +13,7 @@ import SwiftUI
 struct LobbyView: View {
     @ObservedObject var lobbyVM: LobbyViewModel
     @State private var isInviteGuidePresented = false
+   
     
     // 음소거 여부를 불러오기 위한 상태 변수
     @State private var soundManager = SoundManager.instance
@@ -204,7 +205,7 @@ private extension LobbyView{
             //관전인원
             //버튼 액션 -> 게임 시작으로 연결해 두었음. 수정 필요.
             HStack{
-                Button(action: { lobbyVM.sendGameStart() }) {
+                Button(action: { print("관전자") }) {
                     HStack(spacing: 8) {
                         Image(systemName: "person.3.fill")
                         //play.circle, play.circle.fill, play.fill

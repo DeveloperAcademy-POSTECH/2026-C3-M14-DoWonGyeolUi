@@ -101,8 +101,18 @@ struct GameView: View {
                 topTimerBar(geo: geo)
                 warningBorder()
                 gameOverOverlay(geo: geo)
+                if viewModel.isSpectatorInteractionBlockedToastPresented {
+                                VStack {
+                                    SpectatorToastView()
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .transition(.opacity)
+                                .zIndex(10)
+                      }
+                
                 scoreViewOverlay()
             }
+            .animation(.easeInOut(duration: 0.2), value: viewModel.isSpectatorInteractionBlockedToastPresented)
             .onChange(of: viewModel.restartTiles) { _, restartTiles in
                 if let tiles = restartTiles {
                     withAnimation(.easeInOut(duration: 0.5)) {
@@ -185,6 +195,11 @@ struct GameView: View {
                     .rotationEffect(.degrees(tile.rotationAngle))
                     .position(x: tile.boardX, y: tile.boardY)
                     .onTapGesture {
+                        guard viewModel.isPlayer else {
+                            viewModel.showSpectatorInteractionBlockedToast()
+                            return
+                        }
+                        
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
                             viewModel.flipTile(id: tile.id)
                         }

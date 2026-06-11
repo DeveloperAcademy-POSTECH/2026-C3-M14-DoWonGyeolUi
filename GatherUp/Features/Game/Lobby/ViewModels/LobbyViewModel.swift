@@ -51,7 +51,7 @@ class LobbyViewModel: ObservableObject {
     init() {
         
         self.lobbyState = manager.lobbyState
-     
+        
         manager.$isSessionJoined
             .receive(on: DispatchQueue.main)
             .sink { [weak self] isJoined in
@@ -83,7 +83,20 @@ class LobbyViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink{ [weak self] state in
                 guard let self = self else {return}
+                
+                
+                guard let myID = manager.myID else { return }
+                
+                let wasSpectator = self.lobbyState.spectators.contains(where: {$0.id == myID})
+                let isNowSpectator = state.spectators.contains(where: {$0.id == myID})
+                
                 self.lobbyState = state
+                
+                if !wasSpectator && isNowSpectator == true {
+                    
+                    self.isNicknameInputPresented = false
+                    self.isSpectatorEntryModalPresented = true
+                }
             }
             .store(in: &cancellables)
         
@@ -110,6 +123,7 @@ class LobbyViewModel: ObservableObject {
         SharePlayManager.shared.send(packet)
     }
     func handleLobbyEntry() {
+        
         guard let session = manager.currentSession else{return}
         let myID = session.localParticipant.id
         
@@ -117,11 +131,13 @@ class LobbyViewModel: ObservableObject {
         
         guard !lobbyState.slots.contains(where: {$0.player?.id == myID}) else{return}
         guard !lobbyState.spectators.contains(where: {$0.id == myID}) else{return}
+        
         if lobbyState.isFull {
             
             let spectator = LobbySpectator(id: myID)
             lobbyState.addSpectator(spectator)
             
+            manager.lobbyState = lobbyState
             isSpectatorEntryModalPresented = true
             
             let packet = GatherUpState(
@@ -132,7 +148,7 @@ class LobbyViewModel: ObservableObject {
                 initialTiles: nil,
                 lobbyState: lobbyState
             )
-            SharePlayManager.shared.send(packet)
+            manager.send(packet)
         }
         else {
             isNicknameInputPresented = true
@@ -141,32 +157,40 @@ class LobbyViewModel: ObservableObject {
     func confirmNickname(_ nickname: String) {
         guard let session = manager.currentSession else { return }
         
+        let myID = session.localParticipant.id
+        lobbyState = manager.lobbyState
+        
         let player = LobbyPlayer(
-            id: session.localParticipant.id,
+            id: myID,
             nickname: nickname
         )
         
-        print("confirmNickname", player.nickname, "activeParticipants:", session.activeParticipants.count)
-        
         isNicknameInputPresented = false
         
-        if session.activeParticipants.count == 1 {
-            
-            lobbyState.addPlayer(player)
-            manager.lobbyState = lobbyState
-            
-            let packet = GatherUpState(
-                currentStatus: .lobby,
-                flippedTileID: nil,
-                redScore: 0,
-                blueScore: 0,
-                initialTiles: nil,
-                lobbyState: lobbyState
-            )
-            print("로비 상태 발신", player, lobbyState.slots)
-            SharePlayManager.shared.send(packet)
+        guard manager.isHost else {
+            manager.sendLobbyJoinRequest(LobbyJoinRequest(player: player))
+            return
         }
-        else { manager.sendLobbyJoinRequest(LobbyJoinRequest(player: player)) }
+        
+        if lobbyState.isFull {
+            
+            lobbyState.addSpectator(LobbySpectator(id: myID))
+            isSpectatorEntryModalPresented = true
+        } else {
+            lobbyState.addPlayer(player)
+        }
+        
+        manager.lobbyState = lobbyState
+        
+        let packet = GatherUpState(
+            currentStatus: .lobby,
+            flippedTileID: nil,
+            redScore: 0,
+            blueScore: 0,
+            initialTiles: nil,
+            lobbyState: lobbyState
+        )
+        manager.send(packet)
     }
     
 }
