@@ -85,22 +85,22 @@ struct RouletteScore: View {
 // 반만 잘라주는 마스크
 struct BottomOnlyMask: Shape {
     var isLoser: Bool = false
-
+    
     func path(in rect: CGRect) -> Path {
         var path = Path()
-
-        let yOffset: CGFloat = isLoser ? -30 : 0
-        let heightScale: CGFloat = isLoser ? 1.2 : 0.95
-
+        
+        let heightRatio: CGFloat = isLoser ? 1.27 : 1.1
+        let yOffset: CGFloat = isLoser ? -44 : -20
+        
         path.addEllipse(
             in: CGRect(
                 x: 0,
                 y: yOffset,
                 width: rect.width,
-                height: rect.height * heightScale
+                height: rect.height * heightRatio
             )
         )
-
+        
         return path
     }
 }
@@ -109,7 +109,7 @@ struct BottomOnlyMask: Shape {
 struct BottomOnlyMaskForLoser: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
-
+        
         path.addEllipse(
             in: CGRect(
                 x: 0,
@@ -118,7 +118,7 @@ struct BottomOnlyMaskForLoser: Shape {
                 height: rect.height * 1.2
             )
         )
-
+        
         return path
     }
 }
@@ -128,7 +128,7 @@ struct TeamScoreUI: View {
     let imageName: String
     let score: Int
     let isSpinning: Bool
-    let isLeft: Bool    
+    let isLeft: Bool
     let isLoser: Bool
     let isTie: Bool // 무승부 여부
     let isRevealed: Bool
@@ -168,25 +168,23 @@ struct TeamScoreUI: View {
     
     var profileSection: some View {
         ZStack(alignment: .bottom) {
-
+            
             ZStack {
+                // 흰색 배경 원은 제자리에 고정합니다.
                 Circle()
                     .fill(Color.white.opacity(0.8))
-
+                
                 characterView
                     .offset(y: isLoser ? -70 : 0)
                     .mask(
-
                         BottomOnlyMask(isLoser: isLoser)
-
-                            .frame(width: 100, height: 120)
-
+                        
+                            .frame(width: isLoser ? 290 : 100, height: isLoser ? 208 : 125)
+                            .offset(y: isLoser ? -90 : 0)
                     )
             }
             .frame(width: 100, height: 100)
-//            .frame(width: 100, height: 100)
-//            .clipShape(Circle())
-
+            
             Text(teamName)
                 .font(.custom("TmoneyRoundWind-ExtraBold", size: 18))
                 .foregroundColor(isLeft ? .redTile : .blueTile)
@@ -233,7 +231,7 @@ struct ScoreView: View {
                 let redScale: CGFloat = viewModel.isRevealed ? (redWins ? 1.4 : (isTie ? 1.2 : 1.0)) : 1.0
                 let blueScale: CGFloat = viewModel.isRevealed ? (blueWins ? 1.4 : (isTie ? 1.2 : 1.0)) : 1.0
                 
-
+                
                 
                 ZStack {
                     Color.black.opacity(0.4)
@@ -254,9 +252,9 @@ struct ScoreView: View {
                                 isTie: isTie,
                                 isRevealed: viewModel.isRevealed
                             )
-                                        
-                                    .scaleEffect(blueScale)
-                                .position(x: geo.size.width * splitRatio + geo.size.width * (1 - splitRatio) / 2, y: blueHeight / 2)
+                            
+                            .scaleEffect(blueScale)
+                            .position(x: geo.size.width * splitRatio + geo.size.width * (1 - splitRatio) / 2, y: blueHeight / 2)
                         }
                         .frame(width: geo.size.width, height: blueHeight)
                         .offset(x: viewModel.isBannerEntered ? 0 : geo.size.width)
@@ -277,10 +275,10 @@ struct ScoreView: View {
                                 isLoser: viewModel.isRevealed && !redWins && !isTie,
                                 isTie: isTie,
                                 isRevealed: viewModel.isRevealed
-                                )
-             
-                                .scaleEffect(redScale)
-                                .position(x: geo.size.width * (splitRatio / 2), y: redHeight / 2)
+                            )
+                            
+                            .scaleEffect(redScale)
+                            .position(x: geo.size.width * (splitRatio / 2), y: redHeight / 2)
                         }
                         .frame(width: geo.size.width, height: redHeight)
                         .offset(x: viewModel.isBannerEntered ? 0 : -geo.size.width)
@@ -288,7 +286,7 @@ struct ScoreView: View {
                         .animation(.spring(response: 0.38, dampingFraction: 0.55), value: viewModel.isRevealed)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-//                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    //                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
                 }
             }
             .ignoresSafeArea()
@@ -341,6 +339,9 @@ struct ScoreView: View {
         .onAppear {
             SoundManager.instance.pauseSound()
         }
+        .ignoresSafeArea()
+        
+        .compositingGroup()
     }
 }
 
