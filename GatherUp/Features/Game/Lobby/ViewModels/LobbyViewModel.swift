@@ -112,9 +112,6 @@ class LobbyViewModel: ObservableObject {
     func handleLobbyEntry() {
         guard let session = manager.currentSession else{return}
         let myID = session.localParticipant.id
-        
-        lobbyState = manager.lobbyState
-        
         guard !lobbyState.slots.contains(where: {$0.player?.id == myID}) else{return}
         guard !lobbyState.spectators.contains(where: {$0.id == myID}) else{return}
         if lobbyState.isFull {
