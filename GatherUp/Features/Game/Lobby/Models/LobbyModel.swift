@@ -39,7 +39,7 @@ struct LobbyState :Codable {
     var slots: [LobbySlot]
     
     var spectators: [LobbySpectator]
-    
+
     var isFull: Bool {
         return slots.allSatisfy {!$0.isEmpty}
     }

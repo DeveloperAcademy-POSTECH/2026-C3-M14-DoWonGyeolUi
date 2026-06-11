@@ -135,6 +135,8 @@ class SharePlayManager: ObservableObject {
         joinRequestTask = Task {
             for await (request, _) in messenger.messages(of: LobbyJoinRequest.self) {
                 
+                guard self.isHost else { continue }
+                
                 if self.lobbyState.isFull {
                     self.lobbyState.addSpectator(LobbySpectator(id: request.player.id))
                 }
@@ -169,7 +171,12 @@ class SharePlayManager: ObservableObject {
                 
                 self.lobbyState.spectators.removeAll { spectator in !activeIDs.contains(spectator.id) }
                 
-                guard oldSpectators.count != self.lobbyState.spectators.count else { return }
+                for index in self.lobbyState.slots.indices {
+                    if let player = self.lobbyState.slots[index].player,
+                       !activeIDs.contains(player.id) {
+                        self.lobbyState.slots[index].player = nil
+                    }
+                }
                 
                 let packet = GatherUpState(
                     currentStatus: self.currentStatus,
