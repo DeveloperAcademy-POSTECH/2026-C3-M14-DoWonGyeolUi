@@ -103,10 +103,7 @@ struct GameView: View {
                 gameOverOverlay(geo: geo)
                 if viewModel.isSpectatorInteractionBlockedToastPresented {
                                 VStack {
-                                    Spacer()
-                
                                     SpectatorToastView()
-                                        .padding(.bottom, 36)  //이거는 상황봐서 빼도 될 것 같아요
                                 }
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .transition(.opacity)
