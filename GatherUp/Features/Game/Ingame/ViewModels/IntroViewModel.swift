@@ -23,13 +23,13 @@ class IntroViewModel: ObservableObject {
     }
     // 인트로 시퀀스 시작
     func startSequence() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { // TODO: 3.0으로 다시 변경
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
             withAnimation(.easeInOut(duration: 0.5)) {
                 self.currentPhase = .rules
             }
         }
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 9.0) { // TODO: 9.0으로 다시 변경
+        DispatchQueue.main.asyncAfter(deadline: .now() + 9.0) {
             withAnimation(.easeInOut(duration: 0.5)) {
                 self.currentPhase = .countdown
             }
@@ -52,7 +52,7 @@ class IntroViewModel: ObservableObject {
             withAnimation(.easeInOut(duration: 0.5)) { self.currentPhase = .finished }
         }
         
-        tileCancellable = Timer.publish(every: 0.03, on: .main, in: .common) // TODO: 0.125로 다시 변경
+        tileCancellable = Timer.publish(every: 0.125, on: .main, in: .common) 
             .autoconnect()
             .sink { [weak self] _ in
                 guard let self = self else { return }
