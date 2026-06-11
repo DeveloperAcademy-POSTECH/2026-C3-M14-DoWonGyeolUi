@@ -306,11 +306,11 @@ struct SlotView: View{
     var profileImage: some View {
         LottieView(
             animationName: slot.team == .red
-                ? "red-team"
-                : "Wink_blue"
+            ? "red-team"
+            : "Wink_blue"
         )
-        .frame(width: avatarSize * 0.8, height: avatarSize * 0.8)
-        .clipShape(Circle()) // 필요하면 원형 유지
+        .frame(width: avatarSize, height: avatarSize)
+        .clipShape(Circle())
     }
     struct MeBadge: View {
         let color: Color
@@ -347,6 +347,10 @@ struct SlotView: View{
                         else if displayState == .occupied {
                             profileImage
                         }
+                        else if displayState == .empty {
+                            profileImage
+                                .opacity(0.5)
+                        }
                     }
                     .overlay(alignment: .topTrailing) {
                         if displayState == .mine {
@@ -360,7 +364,7 @@ struct SlotView: View{
                 .font(.custom("TmoneyRoundWind-ExtraBold", size: 12))
                 .foregroundColor(nicknameColor)
         }
-        .opacity(displayState == .empty ? 0.35 : 1)
+//        .opacity(displayState == .empty ? 0.35 : 1)
         
     }
 }
