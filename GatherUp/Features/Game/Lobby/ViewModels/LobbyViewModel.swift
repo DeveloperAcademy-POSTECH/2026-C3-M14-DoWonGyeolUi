@@ -83,7 +83,20 @@ class LobbyViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink{ [weak self] state in
                 guard let self = self else {return}
+                
+                
+                guard let myID = manager.myID else { return }
+                
+                let wasSpectator = self.lobbyState.spectators.contains(where: {$0.id == myID})
+                let isNowSpectator = state.spectators.contains(where: {$0.id == myID})
+                
                 self.lobbyState = state
+                
+                if !wasSpectator && isNowSpectator == true {
+                    
+                    self.isNicknameInputPresented = false
+                    self.isSpectatorEntryModalPresented = true
+                }
             }
             .store(in: &cancellables)
         
@@ -125,7 +138,6 @@ class LobbyViewModel: ObservableObject {
             lobbyState.addSpectator(spectator)
             
             manager.lobbyState = lobbyState
-            
             isSpectatorEntryModalPresented = true
             
             let packet = GatherUpState(
@@ -154,10 +166,6 @@ class LobbyViewModel: ObservableObject {
             
             manager.lobbyState = lobbyState
             
-            isNicknameInputPresented = false
-            isSpectatorEntryModalPresented = true
-            
-            
             let packet = GatherUpState(
                 currentStatus: .lobby,
                 flippedTileID: nil,
@@ -167,6 +175,10 @@ class LobbyViewModel: ObservableObject {
                 lobbyState: lobbyState
             )
             manager.send(packet)
+            
+            isNicknameInputPresented = false
+            isSpectatorEntryModalPresented = true
+            
             return
         }
         
@@ -174,11 +186,9 @@ class LobbyViewModel: ObservableObject {
             id: myID,
             nickname: nickname
         )
-        
         print("confirmNickname", player.nickname, "activeParticipants:", session.activeParticipants.count)
         
         isNicknameInputPresented = false
-        
         manager.sendLobbyJoinRequest(LobbyJoinRequest(player: player))
     }
     
