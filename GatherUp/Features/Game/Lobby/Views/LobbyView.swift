@@ -303,10 +303,14 @@ struct SlotView: View{
     var displayState: LobbySlotDisplayState {
         checkDisplaySlotState(for: slot)
     }
-    var profileImage: some View { Image(slot.team == .red ? "redProfile" : "blueProfile")
-            .resizable()
-            .scaledToFit()
-            .frame(width: avatarSize * 0.8)
+    var profileImage: some View {
+        LottieView(
+            animationName: slot.team == .red
+                ? "red-team"
+                : "Wink_blue"
+        )
+        .frame(width: avatarSize * 0.8, height: avatarSize * 0.8)
+        .clipShape(Circle()) // 필요하면 원형 유지
     }
     struct MeBadge: View {
         let color: Color

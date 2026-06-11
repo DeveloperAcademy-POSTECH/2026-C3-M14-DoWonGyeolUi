@@ -21,6 +21,27 @@ struct MainView: View {
     // 음소거 여부 불러오기 위한 상태 변수
     @State private var soundManager = SoundManager.instance
     
+    @State private var isScaled = false
+    @State private var hasPlayedIntro = false
+    
+    // 나중에 삭제!!!
+    init(isOnboardingPresented: Bool = true) {
+        
+        _isOnboardingPresented = State(initialValue: isOnboardingPresented)
+        
+    }
+    //////////
+    
+    private func startIntroAnimation() {
+        isScaled = false
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            withAnimation(.easeOut(duration: 1.0)) {
+                isScaled = true
+            }
+        }
+    }
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -36,7 +57,6 @@ struct MainView: View {
                     // 상단 버튼 영역 (도움말, 음소거)
                     HStack {
                         Spacer()
-                        
                         HStack(spacing: 14) {
                             
                             // 온보딩 보여주는 버튼
@@ -71,7 +91,7 @@ struct MainView: View {
                     .padding(.top, 50)
                     .padding(.trailing, 16)
                     
-                    Spacer().frame(height: 31)   // 상단 버튼들과메인 로고 간격
+                    Spacer().frame(height: 20)   // 상단 버튼들과메인 로고 간격
                     
                     // 메인 로고 (모여라!) 이미지
                     Image("MainLogo")
@@ -82,12 +102,16 @@ struct MainView: View {
                     Spacer().frame(height: 36)   // 메인 로고와 캐릭터 간격
                     
                     // 캐릭터 이미지
-                    Image("MainCharacter")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 209.35, height: 356)
+                    ZStack {
+                        
+                        LottieView(animationName: "Run")
+                            .frame(width: 304, height: 218)
+                    }
+                    .scaleEffect(isScaled ? 1.0 : 0.3)
+                    .opacity(isScaled ? 1.0 : 0.0)
+                    .animation(.easeOut(duration: 2.6), value: isScaled)
                     
-                    Spacer().frame(height: 24)   // 캐릭터와 쉐어플레이 버튼 간격
+                    Spacer()    // 캐릭터와 쉐어플레이 버튼 간격
                     
                     // SharePlay 버튼
                     Button {
@@ -114,7 +138,7 @@ struct MainView: View {
                         .cornerRadius(12)
                     }
                     
-                    Spacer()
+                    .padding(.bottom, 70)
                 }
                 
                 .frame(maxHeight: .infinity)
@@ -123,6 +147,13 @@ struct MainView: View {
                     OnboardingView {
                         withAnimation {
                             isOnboardingPresented = false
+                        }
+
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                            if !hasPlayedIntro {
+                                hasPlayedIntro = true
+                                startIntroAnimation()
+                            }
                         }
                     }
                 }
@@ -151,4 +182,8 @@ struct MainView: View {
 
 #Preview {
     MainView()
+}
+
+#Preview("온보딩X") {
+    MainView(isOnboardingPresented: false)
 }
