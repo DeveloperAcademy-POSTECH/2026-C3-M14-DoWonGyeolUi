@@ -33,7 +33,8 @@ class SharePlayManager: ObservableObject {
             .first
     }
     var isHost: Bool {
-        myID == hostID
+        guard let myID, let hostID else { return false }
+        return myID == hostID
     }
     
     // SharePlay 세션이 실제로 “참여 완료 상태”인지 나타내는 flag
@@ -186,9 +187,9 @@ class SharePlayManager: ObservableObject {
                 let newPlayerIDs = self.lobbyState.slots.map{ $0.player?.id }
                 
                 guard oldSpectatorIDs != newSpectatorIDs ||
-                      oldPlayerIDs != newPlayerIDs
+                oldPlayerIDs != newPlayerIDs
                 else { return }
-                    
+                
                 let packet = GatherUpState(
                     currentStatus: self.currentStatus,
                     flippedTileID: nil,
