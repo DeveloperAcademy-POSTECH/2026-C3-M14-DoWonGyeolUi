@@ -348,8 +348,17 @@ struct SlotView: View{
                             profileImage
                         }
                         else if displayState == .empty {
-                            profileImage
-                                .opacity(0.5)
+                            
+                            Image(
+                                slot.team == .red
+                                ? "red-team-wait"
+                                : "blue-team-wait"
+                            )
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: avatarSize, height: avatarSize)
+                            .opacity(0.5)
+
                         }
                     }
                     .overlay(alignment: .topTrailing) {

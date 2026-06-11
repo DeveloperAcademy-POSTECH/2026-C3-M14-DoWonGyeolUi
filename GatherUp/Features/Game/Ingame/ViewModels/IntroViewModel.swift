@@ -29,7 +29,7 @@ class IntroViewModel: ObservableObject {
             }
         }
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { // TODO: 9.0으로 다시 변경
+        DispatchQueue.main.asyncAfter(deadline: .now() + 9.0) { // TODO: 9.0으로 다시 변경
             withAnimation(.easeInOut(duration: 0.5)) {
                 self.currentPhase = .countdown
             }
