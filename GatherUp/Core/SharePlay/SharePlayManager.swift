@@ -68,6 +68,20 @@ class SharePlayManager: ObservableObject {
                         // 세션이 종료되었거나 시스템에 의해 무효화된 경우
                         // (통화 종료, 강제 종료, 네트워크 끊김 등)
                         else if case .invalidated = state {
+                            
+                            let myID = session.localParticipant.id
+                            self.lobbyState.spectators.removeAll(where: { $0.id == myID })
+                            
+                            let packet = GatherUpState(
+                                currentStatus: self.currentStatus,
+                                flippedTileID: nil,
+                                redScore: 0,
+                                blueScore: 0,
+                                initialTiles: nil,
+                                lobbyState: self.lobbyState
+                            )
+                            SharePlayManager.shared.send(packet)
+                            
                             receiveTask?.cancel()
                             joinRequestTask?.cancel()
                             self.joinRequestTask = nil
