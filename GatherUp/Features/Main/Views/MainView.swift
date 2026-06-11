@@ -99,7 +99,7 @@ struct MainView: View {
                         .scaledToFit()
                         .frame(width: 304, height: 218)
                     
-                    Spacer().frame(height: 36)   // 메인 로고와 캐릭터 간격
+                    Spacer().frame(height: 96)   // 메인 로고와 캐릭터 간격
                     
                     // 캐릭터 이미지
                     ZStack {
@@ -108,7 +108,7 @@ struct MainView: View {
                             .frame(width: 304, height: 218)
                     }
                     .scaleEffect(isScaled ? 1.0 : 0.3)
-                    .opacity(isScaled ? 1.0 : 0.0)
+//                    .opacity(isScaled ? 1.0 : 0.0)
                     .animation(.easeOut(duration: 2.6), value: isScaled)
                     
                     Spacer()    // 캐릭터와 쉐어플레이 버튼 간격
