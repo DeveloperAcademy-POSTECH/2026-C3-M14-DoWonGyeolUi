@@ -52,7 +52,7 @@ class IntroViewModel: ObservableObject {
             withAnimation(.easeInOut(duration: 0.5)) { self.currentPhase = .finished }
         }
         
-        tileCancellable = Timer.publish(every: 0.125, on: .main, in: .common) 
+        tileCancellable = Timer.publish(every: 0.125, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
                 guard let self = self else { return }
