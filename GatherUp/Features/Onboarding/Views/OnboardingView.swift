@@ -191,6 +191,12 @@ struct OnboardingCardRow: View {
                 
                 onboardingStartImage
                 Spacer(minLength: 10)
+                    .overlay(
+                        Image(systemName: "hand.tap.fill")
+                            .font(.system(size: 32))
+                            .foregroundColor(Color("orange_04"))
+                            .offset(x:125, y: -25 )
+                    )
                 
                 
                 // 4. 설명 하단 문구
