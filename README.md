@@ -9,36 +9,35 @@
 [체육대회 형식의 멀티 플레이 게임으로] 활용하는 앱
 
 ## :fireworks: Screenshots
-FaceTime 통화로 친구를 초대하고, 함께 게임을 플레이할 수 있습니다.
+
+FaceTime 통화로 친구를 초대하고 함께 게임을 플레이할 수 있습니다.
 
 ### 메인 & 온보딩
-처음 앱을 실행하면 온보딩에서 게임 이용 방법을 확인할 수 있습니다. 메인 화면에서 "SharePlay"버튼을 눌러 친구를 초대할 수 있습니다.
+
+처음 앱을 실행하면 온보딩에서 게임 이용 방법을 확인할 수 있습니다. 메인 화면에서 **SharePlay** 버튼을 눌러 친구를 초대할 수 있습니다.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/8e75c571-268b-47b0-9d1c-777820508023" width="220" alt="메인 화면">
-  <img src="https://github.com/user-attachments/assets/84ce202c-2eba-4299-a992-03ac09661be5" width="220" alt="온보딩 화면">
+  <img src="ReadmeAssets/main.png" width="220" alt="메인 화면">
+  <img src="ReadmeAssets/onboarding.png" width="220" alt="온보딩 화면">
 </p>
 
 ### 로비
-참여자는 로비에서 닉네임을 설정하고, 팀 배정을 확인한 뒤 게임을 시작할 수 있습니다.
+
+참여자는 로비에서 닉네임을 설정하고 팀 배정을 확인한 뒤 게임을 시작할 수 있습니다.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/b931911b-b0dc-443a-8346-1c2cf3605037" width="420" alt="로비 닉네임 설정 화면">
-  <img src="https://github.com/user-attachments/assets/fc202de0-cd21-4af4-bc6e-b1ec0b5980a8" width="420" alt="로비 화면">
+  <img src="ReadmeAssets/lobby-nickname.png" width="420" alt="로비 닉네임 설정 화면">
+  <img src="ReadmeAssets/lobby.png" width="420" alt="로비 화면">
 </p>
 
 ### 게임 플레이 & 결과
-모든 참여자가 같은 게임 화면을 보며 판을 뒤집을 수 있습니다. 게임이 끝나면 팀별 점수 및 결과를 확인할 수 있습니다.
+
+모든 참여자가 같은 게임 화면에서 판을 뒤집으며 함께 플레이합니다. 게임이 끝나면 팀별 점수와 결과를 확인할 수 있습니다.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/a09b71db-4fe8-4e3d-84d5-e3caac9380cc" width="420" alt="게임 시작 화면">
-  <img src="https://github.com/user-attachments/assets/45b27b0d-2ef1-4ad2-9f63-34b28b40b288" width="420" alt="게임 중 화면">
+  <img src="ReadmeAssets/ingame.png" width="420" alt="게임 화면">
+  <img src="ReadmeAssets/result.png" width="420" alt="게임 결과 화면">
 </p>
-
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/c85d3d3c-a859-4e2c-8838-8ab383ac896a" width="420" alt="게임 결과 화면">
-</p>
-
 
 ## 🍎 Apple Technology - Communication
 
